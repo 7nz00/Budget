@@ -194,9 +194,10 @@ function renderHome(){
   var tot=balanceOf("total"), pts=series(), g=$("hGain"); g.textContent=""; g.className="hgain num";
   if(pts.length>=2){
     var pr=pts[pts.length-2], d=tot-(pr.l+pr.p+pr.c);
-    if(Math.abs(d)>=0.5) g.textContent=sg(d)+" depuis fin "+monthWord(pr.m); g.classList.add(d>=0?"up":"down");
+    if(Math.abs(d)>=0.5){g.textContent=sg(d)+" depuis fin "+monthWord(pr.m);g.classList.add(d>=0?"up":"down")}
   }
   var e=currentDepot(), l=state.h1, p=planPea(), c=planCto(), same=e&&e.l===l&&e.p===p&&e.t===c, b=$("hAdd");
   b.disabled=!!same||(!e&&!(l+p+c));
   b.textContent=same?"Ce mois est déjà ajouté au suivi":(e?"Mettre à jour ce mois":"Ajouter ce mois au suivi · +"+eur0(l+p+c));
+  renderRecapCard();
 }

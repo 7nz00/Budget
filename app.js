@@ -27,6 +27,12 @@ function goalEstimate(g,cur){
 }
 function renderGoals(){
   var box=$("goals"); box.textContent=""; $("hGoals").textContent="";
+  var first=!ui.gDone; if(first)ui.gDone={};
+  state.goals.forEach(function(g){
+    var done=balanceOf(g.c)>=g.t;
+    if(done&&!ui.gDone[g.id]&&!first){ui.goalHit=(ui.goalHit||0)+1;celebrate();showToast("Objectif atteint : "+goalName(g)+" !",null)}
+    ui.gDone[g.id]=done;
+  });
   state.goals.forEach(function(g){
     var cur=balanceOf(g.c), pct=Math.min(100,cur/g.t*100), est=goalEstimate(g,cur);
     var w=el("button","goal"); w.type="button"; w.setAttribute("aria-label","Modifier l'objectif "+goalName(g));
@@ -90,7 +96,7 @@ function setBalances(){
 }
 function renderSavings(){
   var tot=balanceOf("total");
-  $("patri").textContent=eur(tot); $("hSav").textContent=eur(tot);
+  countTo($("patri"),tot); countTo($("hSav"),tot);
   $("hL").textContent=eur0(state.livret); $("hP").textContent=eur0(peaTotal()); $("hC").textContent=eur0(ctoTotal());
   // PEA / compte-titres : total en grand, espèces modifiables + actions en dessous,
   // et le montant prévu par la jauge tant que le mois n'est pas ajouté au suivi.
@@ -102,7 +108,7 @@ function renderSavings(){
     $("plan"+x[1]).textContent=!dep&&x[2]>0?"+"+eur0(x[2])+" prévus ce mois":"";
   });
   var pts=series(), sp=$("hSpark"); sp.textContent="";
-  if(pts.length>=2) sp.innerHTML=areaChart(pts,true);
+  if(pts.length>=2){sp.innerHTML=areaChart(pts,true);scrubSavings(sp,pts)}
   var l=state.h1, p=planPea(), c=planCto(), e=currentDepot();
   $("preview").textContent="Ce mois : +"+eur(l)+" sur le Livret A, +"+eur(p)+" sur le PEA"+(c?", +"+eur(c)+" sur le compte-titres":"");
   var btn=$("addSav"), same=e&&e.l===l&&e.p===p&&e.t===c;
@@ -110,22 +116,23 @@ function renderSavings(){
   btn.textContent=same?"Ce mois est déjà ajouté":(e?"Mettre à jour ce mois":"Ajouter ce mois au suivi · +"+eur0(l+p+c));
   $("undoSav").hidden=!e;
   $("migrate").hidden=!(state.mig&&v1Raw);
-  renderGoals(); renderChart(); renderProj();
+  renderGoals(); renderChart(); renderProj(); renderMarks();
 }
 function renderChart(){
   var box=$("chart"); box.textContent="";
   var pts=series();
   if(pts.length<2){box.appendChild(el("p","empty","La courbe apparaît dès que tu as au moins deux mois de suivi. Ajoute les mois passés dans les mouvements."));return}
-  var wrap=el("div",""); wrap.innerHTML=areaChart(pts,false); box.appendChild(wrap);
+  var wrap=el("div",""); wrap.innerHTML=areaChart(pts,false); box.appendChild(wrap); scrubSavings(wrap,pts);
   var a=pts[0], z=pts[pts.length-1], cap2=el("div","chart-cap");
-  var s1=el("span","num"); s1.appendChild(document.createTextNode(monthShort(a.m)+" : ")); s1.appendChild(el("b","",eur0(a.l+a.p)));
-  var s2=el("span","num"); s2.appendChild(document.createTextNode(monthShort(z.m)+" : ")); s2.appendChild(el("b","",eur0(z.l+z.p)));
+  var s1=el("span","num"); s1.appendChild(document.createTextNode(monthShort(a.m)+" : ")); s1.appendChild(el("b","",eur0(a.l+a.p+a.c)));
+  var s2=el("span","num"); s2.appendChild(document.createTextNode(monthShort(z.m)+" : ")); s2.appendChild(el("b","",eur0(z.l+z.p+z.c)));
   cap2.appendChild(s1); cap2.appendChild(s2); box.appendChild(cap2);
   var lg=el("div","lg");
   [["var(--livret)","Livret A"],["var(--pea)","PEA"],["var(--cto)","Compte-titres"],["var(--muted)","empilés, échelle zoomée"]].forEach(function(x){
     var s=el("span",""),i=el("i","dotc");i.style.background=x[0];s.appendChild(i);s.appendChild(document.createTextNode(x[1]));lg.appendChild(s);
   });
   box.appendChild(lg);
+  box.appendChild(el("p","hint sc-hint","Touche ou glisse sur la courbe pour voir chaque mois."));
 }
 function renderProj(){
   var box=$("proj"); box.textContent="";
@@ -143,16 +150,23 @@ $("balL").addEventListener("input",function(){state.livret=num(this.value);rende
 $("balP").addEventListener("input",function(){state.pea=num(this.value);renderSavings();renderBourse();save()});
 $("balC").addEventListener("input",function(){state.cto=num(this.value);renderSavings();renderBourse();save()});
 $("addSav").addEventListener("click",function(){
-  var e=currentDepot(); if(e){applyOp(e,-1);state.ops=state.ops.filter(function(o){return o!==e})}
+  var e=currentDepot(), isNew=!e; if(e){applyOp(e,-1);state.ops=state.ops.filter(function(o){return o!==e})}
   var P=curP(), o={id:uid(),k:"depot",m:pStart(P).slice(0,7),l:state.h1,p:planPea(),t:planCto()};
   if(isPay(P)) o.pk=P;
   state.ops.push(o); applyOp(o,1); setBalances(); renderOps(); refresh(); save(); haptic();
+  if(isNew&&o.l+o.p+o.t>0) celebrate();
 });
 $("undoSav").addEventListener("click",function(){
   var e=currentDepot(); if(!e)return;
   withUndo("Ajout du mois annulé",function(){applyOp(e,-1);state.ops=state.ops.filter(function(o){return o!==e})});
 });
-$("hAdd").addEventListener("click",function(){var had=!!currentDepot();$("addSav").click();showToast(had?"Mois mis à jour":"Mois ajouté à ton épargne",null)});
+$("hAdd").addEventListener("click",function(){
+  var had=!!currentDepot(), hit=ui.goalHit; $("addSav").click();
+  if(ui.goalHit!==hit) return; // le toast « objectif atteint » a la priorité
+  var n=streak().n;
+  showToast(had?"Mois mis à jour":"Mois ajouté"+(n>1?" · "+n+" mois d'affilée":" à ton épargne"),null);
+});
+$("hRecapGo").addEventListener("click",function(){openRecap(+$("hRecap").dataset.y)});
 
 document.querySelectorAll("#opKind button").forEach(function(b){
   b.addEventListener("click",function(){
@@ -398,6 +412,7 @@ $("simInit").value=fmt.format(r2(peaTotal()));
 $("simMonth").value=fmt.format(Math.max(0,planPea())); $("simYears").value="10"; $("simRate").value=fmt.format(state.simRate);
 renderAll();
 show(location.hash.slice(1));
+setTimeout(maybeOnboard,$("splash")?2100:0);
 setTimeout(function(){var s=$("splash");if(s)s.remove()},2300);
 if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
   navigator.serviceWorker.register("sw.js").catch(function(){});

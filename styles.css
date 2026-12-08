@@ -623,3 +623,66 @@ main,.view,.card{min-width:0}
 .savhero .stats3 .stat{padding:10px}
 .savhero .stats3 .v{font-size:17px;white-space:nowrap}
 :root[data-design="mono"] .savhero .stats3 .v{font-size:17px}
+
+/* repères */
+.mk{padding:14px 0;border-top:1px solid var(--line)}
+.mk:first-child{border-top:0;padding-top:4px}
+.mk-k{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.mk-v{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:4px 0 8px}
+.mk-s{font-size:14px;color:var(--muted);margin:8px 0 0;line-height:1.45}
+.mk .track{margin-top:2px}
+.mk .track .fill{display:block;height:100%;border-radius:4px}
+.mk-l{margin-top:4px;padding:6px 0;text-align:left}
+.mk-in{margin-top:12px}
+.mk-dots{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.mk-dots span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.mk-dots i{width:100%;max-width:20px;aspect-ratio:1;border-radius:50%;background:var(--track)}
+.mk-dots .on i{background:var(--accent)}
+.mk-dots .now i{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--accent)}
+.mk-dots small{font-size:10px;color:var(--muted);font-weight:700}
+.mk-bilan{margin-top:6px}
+
+/* bilan */
+.recap .rc-in{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+.recap .rc-in b{font-size:19px;letter-spacing:-.01em}
+.recap .rc-in span{color:var(--muted);font-size:14px}
+.recap .sav-btn{margin-top:0}
+.rc-hero{text-align:center;margin:6px 0 14px}
+.rc-hero b{display:block;font-family:var(--num);font-size:44px;letter-spacing:-.03em;color:var(--accent);margin-top:4px}
+.rc-bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;height:110px;margin:4px 0 14px}
+.rc-col{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.rc-col .bw{flex:1;width:100%;display:flex;align-items:flex-end;background:var(--track);border-radius:6px;overflow:hidden}
+.rc-col i{display:block;width:100%;background:var(--accent);opacity:.55;border-radius:6px}
+.rc-col.best i{opacity:1}
+.rc-col.fut .bw{opacity:.45}
+.rc-col span{font-size:10px;font-weight:700;color:var(--muted)}
+.rc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rc-grid .stat{padding:10px 12px}
+.rc-grid .v{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-list{margin-top:16px}
+.rc-l{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.rc-l .n{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-l span.num:not(.up):not(.down){color:var(--muted);font-size:13px}
+.rc-l .up,.rc-l .down{font-weight:700;min-width:62px;text-align:right}
+.rc-list .label{margin-bottom:6px}
+
+/* graphiques touchables */
+.scrub{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:crosshair}
+.sc-line{position:absolute;top:0;bottom:0;width:0;border-left:1.5px dashed var(--muted);pointer-events:none}
+.sc-tip{position:absolute;top:2px;z-index:2;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:7px 10px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.22);min-width:132px;white-space:nowrap}
+.sc-tip b{display:block;font-size:12px;margin-bottom:3px}
+.sc-r{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;line-height:1.5}
+.sc-r .num{font-weight:700;text-align:right}
+.sc-hint{margin:8px 0 0}
+:root:not([data-design="mono"]) .sc-tip{background:#10162b;color:#eef2ff;border-color:rgba(255,255,255,.16)}
+
+/* confettis */
+.confetti{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:7px;height:12px;border-radius:2px;animation:confetti 1.6s cubic-bezier(.25,.6,.45,1) forwards}
+@keyframes confetti{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.85}}
+
+/* premier lancement */
+.ob-dots{display:flex;gap:6px;margin:2px 0 12px}
+.ob-dots i{height:5px;flex:1;border-radius:3px;background:var(--track)}
+.ob-dots .on{background:var(--accent)}
+.rc-list + .hint{margin:10px 0 0}

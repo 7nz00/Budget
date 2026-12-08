@@ -147,7 +147,7 @@ function sanitize(s){
     theme:s.theme==="dark"||s.theme==="light"?s.theme:"auto",
     design:designIds().indexOf(s.design)>-1?s.design:"verre",
     accent:ACCENTS.indexOf(s.accent)>-1?s.accent:"green",
-    rate:rate, mig:!!s.mig,
+    rate:rate, mig:!!s.mig, onb:!!s.onb,
     simRate:s.simRate===undefined?7:Math.min(30,num(s.simRate)),
     cats:cats, vcats:vcats,
     livret:num(s.livret),

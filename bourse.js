@@ -66,11 +66,11 @@ function renderBourse(){
   var h=holdings(), tp=titres("pea"), tc=titres("cto"), cash=state.pea+state.cto;
   var cost=0; state.pf.lines.forEach(function(l){cost+=h[l.id].cost});
   var val=tp+tc, gain=val-cost;
-  $("bxTot").textContent=eur(val+cash);
+  countTo($("bxTot"),val+cash);
   var gl=$("bxGain"); gl.textContent=""; gl.className="gainline num "+(gain>=0?"up":"down");
   if(cost) gl.textContent=sg(gain)+" ("+pct(gain,cost)+") de plus-value latente";
   var hs=$("bxSpark"); hs.textContent=""; hs.className="herochart "+(gain>=0?"up":"down");
-  if(state.pf.snaps.length>=2) hs.innerHTML=pfChart(state.pf.snaps,true);
+  if(state.pf.snaps.length>=2){hs.innerHTML=pfChart(state.pf.snaps,true);scrubPf(hs,state.pf.snaps)}
   var sub=$("bxSub"); sub.textContent="";
   sub.appendChild(document.createTextNode(eur(val)+" en actions · "+eur(cash)+" d'espèces"));
   var st=$("bxStats"); st.textContent="";
@@ -130,7 +130,7 @@ function renderPfChart(){
   var box=$("bxChart"); box.textContent="";
   var pts=state.pf.snaps;
   if(pts.length<2){box.appendChild(el("p","empty","La courbe apparaît après deux mois de suivi. Elle se met à jour quand tu notes une opération ou un nouveau cours."));return}
-  var w=el("div",""); w.innerHTML=pfChart(pts); box.appendChild(w);
+  var w=el("div",""); w.innerHTML=pfChart(pts); box.appendChild(w); scrubPf(w,pts);
   var lg=el("div","lg");
   [["var(--cto)","Valeur"],["var(--muted)","Investi (pointillés)"]].forEach(function(x){
     var s=el("span",""),i=el("i","dotc");i.style.background=x[0];s.appendChild(i);s.appendChild(document.createTextNode(x[1]));lg.appendChild(s);
