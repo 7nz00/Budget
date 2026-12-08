@@ -155,7 +155,7 @@ function sanitize(s){
     cto:num(s.cto),
     pf:{lines:lines,tx:tx,snaps:snaps,peaOpen:RE_M.test(pf0.peaOpen)?pf0.peaOpen:"",auto:typeof pf0.auto==="number"&&isFinite(pf0.auto)?pf0.auto:0},
     ops:ops, goals:goals, extras:extras, spends:spends, quick:quick,
-    salary:num(s.salary), pays:pays,
+    salary:num(s.salary), pays:[], // suivi des paies retiré : mois du calendrier
     rows:s.rows.slice(0,200).map(function(r){return {id:txt(r&&r.id,20)||uid(),n:txt(r&&r.n,60),a:num(r&&r.a),c:cats.indexOf(r&&r.c)>-1?r.c:cats[cats.length-1]}}),
     // h3 = fin de la part compte-titres ; les anciennes données n'en ont pas : part CTO à 0.
     h1:num(s.h1),h2:num(s.h2),h3:s.h3===undefined?num(s.h2):num(s.h3)

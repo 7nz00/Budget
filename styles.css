@@ -611,3 +611,15 @@ main,.view,.card{min-width:0}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
 .pills .pill{margin:0}
 .payinfo{margin:4px 0 14px;font-size:13px;color:var(--muted);line-height:1.35}
+
+/* accueil centré sur l'épargne */
+.savhero .cardhead{margin-bottom:4px}
+.savhero .patri b{font-size:46px}
+.hgain{margin:-2px 0 10px;font-weight:700;font-size:15px}
+.hgain.up{color:var(--up,var(--good))}.hgain.down{color:var(--down,var(--danger))}
+#hAdd{margin-top:14px}
+.link.back{display:block;margin:0 0 10px;padding:6px 0;text-align:left}
+
+.savhero .stats3 .stat{padding:10px}
+.savhero .stats3 .v{font-size:17px;white-space:nowrap}
+:root[data-design="mono"] .savhero .stats3 .v{font-size:17px}

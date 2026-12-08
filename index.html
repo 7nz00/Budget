@@ -73,39 +73,23 @@ try{
   <!-- ACCUEIL -->
   <div class="view" id="vHome">
     <div class="banner" id="migrate" hidden><span id="migrateText">Des données de la V1 sont présentes sur cet appareil.</span><button class="more" id="migrateGo" type="button">Les reprendre</button></div>
-    <div class="banner" id="payDue" hidden><span id="payDueText"></span><button class="more" id="payDueGo" type="button">Enregistrer</button></div>
-    <div class="banner" id="remind" hidden><span id="remindText"></span><button class="more" id="remindGo" type="button">Ajouter</button></div>
 
-    <div class="card hero">
-      <label class="label" for="salary">Salaire net mensuel</label>
-      <div class="salary-wrap">
-        <input id="salary" class="num" type="text" inputmode="decimal" autocomplete="off" aria-label="Salaire net mensuel en euros">
-        <span class="eur">€</span>
-      </div>
-      <div class="pills"><button class="pill" id="extrasBtn" type="button"></button><button class="pill pay" id="payBtn" type="button">J'ai reçu mon salaire</button></div>
-      <p class="payinfo" id="payInfo"></p>
-      <div class="split" aria-hidden="true"><i class="f" id="splitF"></i><i class="r" id="splitR"></i></div>
-      <div class="stats">
-        <div class="stat"><div class="k">Dépenses fixes</div><div class="v num" id="eqFixed">0 €</div></div>
-        <div class="stat good"><div class="k">Reste à vivre</div><div class="v num" id="reste">0 €</div></div>
+    <div class="card hero savhero">
+      <div class="cardhead"><div class="label">Mon épargne</div><button class="more" id="goSav" type="button">Détails</button></div>
+      <div class="patri"><b class="num" id="hSav">0 €</b></div>
+      <p class="hgain num" id="hGain"></p>
+      <div class="spark" id="hSpark"></div>
+      <div class="stats3">
+        <div class="stat"><div class="k"><i class="dotc" style="background:var(--livret)"></i>Livret A</div><div class="v num" id="hL">0 €</div></div>
+        <div class="stat"><div class="k"><i class="dotc" style="background:var(--pea)"></i>PEA</div><div class="v num" id="hP">0 €</div></div>
+        <div class="stat"><div class="k"><i class="dotc" style="background:var(--cto)"></i>CTO</div><div class="v num" id="hC">0 €</div></div>
       </div>
     </div>
 
     <div class="card">
-      <div class="cardhead"><h2>Enveloppe du mois</h2><button class="more" id="hmGo" type="button">Ajouter une dépense</button></div>
-      <div class="envbox">
-        <div id="envRing"></div>
-        <div class="pace" id="pace"></div>
-        <p class="can" id="todayCan"></p>
-      </div>
-      <div id="envBars" style="margin-top:16px"></div>
-    </div>
-
-    <div class="card">
-      <h2>Répartition du reste</h2>
-      <div class="stat good wide"><div class="k">Reste à vivre à répartir</div><div class="v num" id="reste2">0 €</div></div>
+      <h2>Mon plan du mois</h2>
       <p class="alert" id="alert" role="status"></p>
-      <p class="hint">Déplace les trois points pour partager ton reste.</p>
+      <p class="hint">Déplace les trois points pour choisir combien mettre de côté chaque mois.</p>
       <div class="gauge" id="gauge">
         <div class="bar"><div class="seg l" id="sl"></div><div class="seg p" id="sp"></div><div class="seg c" id="sc"></div><div class="seg d" id="sd"></div></div>
         <button class="dot" id="dot1" type="button" role="slider" aria-label="Montant du Livret A" aria-valuemin="0"></button>
@@ -116,36 +100,36 @@ try{
         <div class="line l"><i></i><span class="t">Livret A</span><span class="v num" id="vl"></span><span class="s">Épargne dispo</span><span class="p num" id="pl"></span></div>
         <div class="line p2"><i></i><span class="t">PEA</span><span class="v num" id="vp"></span><span class="s">Actions européennes</span><span class="p num" id="pp"></span></div>
         <div class="line c3"><i></i><span class="t">Compte-titres</span><span class="v num" id="vc"></span><span class="s">Bourse (Nvidia…)</span><span class="p num" id="pc"></span></div>
-        <div class="line d"><i></i><span class="t">Dépenses du mois</span><span class="v num" id="vd"></span><span class="s num" id="wk"></span><span class="p num" id="pd"></span></div>
+        <div class="line d"><i></i><span class="t">Pour vivre</span><span class="v num" id="vd"></span><span class="s num" id="wk"></span><span class="p num" id="pd"></span></div>
       </div>
       <p class="rate" id="saveRate"></p>
+      <button class="sav-btn" id="hAdd" type="button"></button>
     </div>
 
     <div class="card">
-      <div class="cardhead"><h2>Mon épargne</h2><button class="more" id="goSav" type="button">Détails</button></div>
-      <div class="patri"><b class="num" id="hSav">0 €</b><span>au total</span></div>
-      <div class="spark" id="hSpark"></div>
-      <div class="stats3">
-        <div class="stat"><div class="k"><i class="dotc" style="background:var(--livret)"></i>Livret A</div><div class="v num" id="hL">0 €</div></div>
-        <div class="stat"><div class="k"><i class="dotc" style="background:var(--pea)"></i>PEA</div><div class="v num" id="hP">0 €</div></div>
-        <div class="stat"><div class="k"><i class="dotc" style="background:var(--cto)"></i>CTO</div><div class="v num" id="hC">0 €</div></div>
-      </div>
+      <div class="cardhead"><h2>Mon objectif</h2><button class="more" id="goGoals" type="button">Objectifs</button></div>
       <div id="hGoals"></div>
     </div>
 
     <div class="card">
-      <div class="cardhead"><h2>Dépenses fixes par catégorie</h2><button class="more" id="goExp" type="button">Modifier</button></div>
-      <div id="cats"></div>
-    </div>
-
-    <div class="card">
-      <h2>À savoir</h2>
-      <div class="ins" id="insights"></div>
+      <div class="cardhead"><h2>Mon budget</h2><button class="more" id="goExp" type="button">Charges fixes</button></div>
+      <label class="label" for="salary">Salaire net mensuel</label>
+      <div class="salary-wrap">
+        <input id="salary" class="num" type="text" inputmode="decimal" autocomplete="off" aria-label="Salaire net mensuel en euros">
+        <span class="eur">€</span>
+      </div>
+      <button class="pill" id="extrasBtn" type="button"></button>
+      <div class="split" aria-hidden="true"><i class="f" id="splitF"></i><i class="r" id="splitR"></i></div>
+      <div class="stats">
+        <div class="stat"><div class="k">Charges fixes</div><div class="v num" id="eqFixed">0 €</div></div>
+        <div class="stat good"><div class="k">Reste à répartir</div><div class="v num" id="reste">0 €</div></div>
+      </div>
     </div>
   </div>
 
   <!-- DEPENSES FIXES -->
   <div class="view" id="vFixes" hidden>
+    <button class="link back" id="fixBack" type="button">← Retour à l'accueil</button>
     <div class="card hero">
       <div class="label">Total des dépenses fixes</div>
       <div class="big-total num" id="expTotal">0 €</div>
@@ -164,61 +148,6 @@ try{
     </form>
   </div>
 
-  <!-- DEPENSES DU MOIS -->
-  <div class="view" id="vMois" hidden>
-    <div class="card">
-      <div class="mnav">
-        <button type="button" id="mPrev" aria-label="Mois précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <div class="t" id="mTitle"></div>
-        <button type="button" id="mNext" aria-label="Mois suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
-      </div>
-      <div class="label" id="mLabel">Reste sur l'enveloppe du mois</div>
-      <div class="big-total num" id="mRest">0 €</div>
-      <div class="sub-text" id="mSub"></div>
-      <div class="split" aria-hidden="true"><i class="f" id="mBar"></i><i class="r" id="mBar2"></i></div>
-      <div class="stats">
-        <div class="stat"><div class="k" id="mK1">Par jour</div><div class="v num" id="mDay">0 €</div></div>
-        <div class="stat"><div class="k" id="mK2">Par semaine</div><div class="v num" id="mWeek">0 €</div></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Ajouter une dépense</h2>
-      <div class="chips" id="chips"></div>
-      <form class="sp-form" id="spForm" autocomplete="off">
-        <input id="spAmt" class="num amt-in full" type="text" inputmode="decimal" placeholder="0 €" aria-label="Montant en euros">
-        <input id="spName" class="full" type="text" maxlength="40" placeholder="Nom (facultatif)" aria-label="Nom de la dépense">
-        <div class="catchips full" id="spCats" role="group" aria-label="Catégorie"></div>
-        <input id="spDate" class="full" type="date" aria-label="Date de la dépense">
-        <button class="sav-btn" type="submit">Ajouter</button>
-      </form>
-    </div>
-
-    <div class="card">
-      <div class="cardhead"><h2>Où part l'argent</h2></div>
-      <div id="spDonut"></div>
-      <div class="stats3" id="spStats" style="margin-top:16px"></div>
-    </div>
-
-    <div class="card">
-      <div class="cardhead"><h2>Jour par jour</h2></div>
-      <div id="spDays"></div>
-    </div>
-
-    <div class="card">
-      <div class="cardhead"><h2>Détail</h2><span class="num" id="spTotal"></span></div>
-      <select id="spFilter" aria-label="Filtrer par catégorie" style="margin-bottom:6px"></select>
-      <div id="spList"></div>
-    </div>
-
-    <div class="card">
-      <h2>Mois précédents</h2>
-      <div id="histChart" style="margin-bottom:12px"></div>
-      <div id="histList"></div>
-    </div>
-  </div>
-
-  <!-- EPARGNE -->
   <div class="view" id="vEpargne" hidden>
     <div class="card hero">
       <h2>Mon épargne</h2>
@@ -359,41 +288,6 @@ try{
     </div>
 
     <div class="card">
-      <h2>Catégories de dépenses du mois</h2>
-      <p class="small-p">Celles de l'onglet « Mois ». Tape un nom pour le renommer.</p>
-      <div id="vcatList"></div>
-      <form class="qadd" id="vcatForm" autocomplete="off" style="grid-template-columns:1fr auto">
-        <input id="vcatName" type="text" maxlength="30" placeholder="Nouvelle catégorie" aria-label="Nom de la catégorie">
-        <button class="sav-btn" type="submit" style="margin:0;width:auto;padding:0 18px">Ajouter</button>
-      </form>
-      <p class="err" id="vcatErr" role="alert"></p>
-    </div>
-
-    <div class="card">
-      <h2>Raccourcis de dépenses</h2>
-      <p class="small-p">Un tap sur un raccourci ajoute la dépense du jour.</p>
-      <div id="quickList"></div>
-      <form class="qadd" id="quickForm" autocomplete="off">
-        <input id="qName" type="text" maxlength="30" placeholder="Nom" aria-label="Nom du raccourci">
-        <input id="qAmt" class="num" type="text" inputmode="decimal" placeholder="€" aria-label="Montant du raccourci" style="text-align:right">
-        <select id="qCat" aria-label="Catégorie du raccourci"></select>
-        <button class="add" type="submit">Ajouter un raccourci</button>
-      </form>
-    </div>
-
-    <div class="card">
-      <h2>Importer un relevé</h2>
-      <p class="small-p">Exporte tes opérations en CSV depuis le site de ta banque, puis charge-les ici. Les paiements sont ajoutés aux dépenses du mois et rangés automatiquement. Rien ne quitte ton iPhone.</p>
-      <textarea id="csvBox" placeholder="Colle ici le contenu du fichier CSV" aria-label="Contenu CSV"></textarea>
-      <div class="btns" style="margin-top:10px">
-        <button class="sav-btn" id="csvGo" type="button">Analyser</button>
-        <label class="file-btn" style="margin-top:0">Choisir un fichier<input id="csvFile" type="file" accept=".csv,.txt,text/csv,text/plain"></label>
-      </div>
-      <p class="msg" id="csvMsg" role="status"></p>
-      <p class="err" id="csvErr" role="alert"></p>
-    </div>
-
-    <div class="card">
       <h2>Sauvegarde</h2>
       <p class="small-p">Tes données restent sur cet iPhone. Exporte-les de temps en temps. Ce format accepte aussi les exports de la V1.</p>
       <div class="btns">
@@ -421,8 +315,6 @@ try{
 
 <nav class="tabs" aria-label="Navigation">
   <button type="button" data-view="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Accueil</span></button>
-  <button type="button" data-view="fixes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Fixes</span></button>
-  <button type="button" data-view="mois"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Mois</span></button>
   <button type="button" data-view="epargne"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><span>Épargne</span></button>
   <button type="button" data-view="bourse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v4M7 16v5M17 3v2M17 14v7"/><rect x="4.5" y="7" width="5" height="9" rx="1.5"/><rect x="14.5" y="5" width="5" height="9" rx="1.5"/></svg><span>Bourse</span></button>
   <button type="button" data-view="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Réglages</span></button>

@@ -26,7 +26,7 @@ function goalEstimate(g,cur){
   return out;
 }
 function renderGoals(){
-  var box=$("goals"); box.textContent="";
+  var box=$("goals"); box.textContent=""; $("hGoals").textContent="";
   state.goals.forEach(function(g){
     var cur=balanceOf(g.c), pct=Math.min(100,cur/g.t*100), est=goalEstimate(g,cur);
     var w=el("button","goal"); w.type="button"; w.setAttribute("aria-label","Modifier l'objectif "+goalName(g));
@@ -41,8 +41,9 @@ function renderGoals(){
     w.addEventListener("click",function(){openGoalSheet(g)});
     box.appendChild(w);
   });
+  if(!state.goals.length) $("hGoals").appendChild(el("p","empty","Aucun objectif pour le moment. Ajoute-en un dans Épargne."));
   if(!state.goals.length) box.appendChild(el("p","empty","Aucun objectif pour le moment. Fixe-toi un montant à atteindre sur le Livret A, le PEA ou l'ensemble."));
-  var hb=$("hGoals"); hb.textContent="";
+  var hb=$("hGoals"); if(state.goals.length) hb.textContent="";
   state.goals.slice(0,2).forEach(function(g){
     var cur=balanceOf(g.c), pct=Math.min(100,cur/g.t*100);
     var w=el("div","hgoal"), h=el("div","head");
@@ -108,8 +109,6 @@ function renderSavings(){
   btn.disabled=!!same;
   btn.textContent=same?"Ce mois est déjà ajouté":(e?"Mettre à jour ce mois":"Ajouter ce mois au suivi · +"+eur0(l+p+c));
   $("undoSav").hidden=!e;
-  $("remind").hidden=!!e;
-  var P=curP(); $("remindText").textContent="Pense à ajouter "+(isPay(P)?"ton mois du "+dShort(P):monthLong(P).toLowerCase())+" à ton épargne.";
   $("migrate").hidden=!(state.mig&&v1Raw);
   renderGoals(); renderChart(); renderProj();
 }
@@ -153,7 +152,7 @@ $("undoSav").addEventListener("click",function(){
   var e=currentDepot(); if(!e)return;
   withUndo("Ajout du mois annulé",function(){applyOp(e,-1);state.ops=state.ops.filter(function(o){return o!==e})});
 });
-$("remindGo").addEventListener("click",function(){show("epargne");$("addSav").scrollIntoView({behavior:"smooth",block:"center"})});
+$("hAdd").addEventListener("click",function(){var had=!!currentDepot();$("addSav").click();showToast(had?"Mois mis à jour":"Mois ajouté à ton épargne",null)});
 
 document.querySelectorAll("#opKind button").forEach(function(b){
   b.addEventListener("click",function(){
@@ -296,73 +295,6 @@ document.querySelectorAll("#themeSeg button").forEach(function(b){
 $("theme").addEventListener("click",function(){state.theme=effTheme()==="dark"?"light":"dark";applyTheme();save();renderSettings()});
 $("rateIn").addEventListener("input",function(){state.rate=Math.min(20,num(this.value));save();renderProj()});
 
-function renderVcatEditor(){
-  var box=$("vcatList"); box.textContent="";
-  state.vcats.forEach(function(c){
-    var d=el("div","vrow"), dot=el("i"); dot.style.background=vcol(c); d.appendChild(dot);
-    var n=el("input"); n.value=c; n.maxLength=30; n.setAttribute("aria-label","Nom de la catégorie "+c);
-    n.addEventListener("change",function(){renameV(c,n.value)});
-    d.appendChild(n);
-    if(state.vcats.length>1) d.appendChild(xbtn("Supprimer la catégorie "+c,function(){
-      withUndo("Catégorie supprimée",function(){
-        var to=state.vcats.filter(function(k){return k!==c});
-        var dest=to.indexOf("Autre")>-1?"Autre":to[to.length-1];
-        state.spends.forEach(function(p){if(p.c===c)p.c=dest});
-        state.quick.forEach(function(q){if(q.c===c)q.c=dest});
-        state.vcats=to;
-      });
-    })); else d.appendChild(el("span"));
-    box.appendChild(d);
-  });
-  var qc=$("qCat"); qc.textContent="";
-  state.vcats.forEach(function(c){var o=el("option","",c);o.value=c;qc.appendChild(o)});
-}
-function renameV(old,name){
-  name=txt(name,30); var err=$("vcatErr");
-  if(!name||name===old){renderVcatEditor();return}
-  if(state.vcats.some(function(k){return k!==old&&k.toLowerCase()===name.toLowerCase()})){err.textContent="Cette catégorie existe déjà.";renderVcatEditor();return}
-  err.textContent="";
-  state.vcats[state.vcats.indexOf(old)]=name;
-  state.spends.forEach(function(p){if(p.c===old)p.c=name});
-  state.quick.forEach(function(q){if(q.c===old)q.c=name});
-  if(ui.cat===old)ui.cat=name; if(ui.filter===old)ui.filter=name;
-  renderAll();
-}
-$("vcatForm").addEventListener("submit",function(e){
-  e.preventDefault();
-  var name=txt($("vcatName").value,30), err=$("vcatErr");
-  if(!name) return;
-  if(state.vcats.some(function(k){return k.toLowerCase()===name.toLowerCase()})){err.textContent="Cette catégorie existe déjà.";return}
-  if(state.vcats.length>=20){err.textContent="20 catégories au maximum.";return}
-  err.textContent=""; state.vcats.push(name); $("vcatName").value=""; renderAll();
-});
-$("vcatName").addEventListener("input",function(){$("vcatErr").textContent=""});
-
-function renderQuickEditor(){
-  var box=$("quickList"); box.textContent="";
-  state.quick.forEach(function(q,i){
-    var d=el("div","qrow");
-    var n=el("input"); n.value=q.n; n.maxLength=30; n.setAttribute("aria-label","Nom du raccourci "+(i+1));
-    n.addEventListener("input",function(){q.n=txt(n.value,30);save();renderChips()});
-    var a=amountInput(q.a,"Montant du raccourci "+(i+1));
-    a.addEventListener("input",function(){q.a=num(a.value);save();renderChips()});
-    d.appendChild(n); d.appendChild(a);
-    d.appendChild(xbtn("Supprimer le raccourci",function(){withUndo("Raccourci supprimé",function(){state.quick.splice(i,1)})}));
-    var c=el("select"); c.setAttribute("aria-label","Catégorie du raccourci "+(i+1));
-    state.vcats.forEach(function(k){var o=el("option","",k);o.value=k;if(k===q.c)o.selected=true;c.appendChild(o)});
-    c.addEventListener("change",function(){q.c=c.value;save()});
-    d.appendChild(c);
-    box.appendChild(d);
-  });
-}
-$("quickForm").addEventListener("submit",function(e){
-  e.preventDefault();
-  var n=txt($("qName").value,30), a=num($("qAmt").value);
-  if(!n||!a||state.quick.length>=12) return;
-  state.quick.push({n:n,a:a,c:$("qCat").value||state.vcats[0]}); $("qName").value=""; $("qAmt").value="";
-  renderQuickEditor(); renderChips(); save();
-});
-
 /* sauvegarde */
 function exportText(){return JSON.stringify({app:"budget-mensuel",v:2,date:todayISO(),data:state},null,2)}
 function backMsg(ok,m){$("backMsg").textContent=ok?m:"";$("backErr").textContent=ok?"":m}
@@ -409,128 +341,6 @@ $("migrateGo").addEventListener("click",function(){
   b.style.color="var(--accent)"; $("migrate").appendChild(b);
 })();
 
-/* ===== import de relevé CSV ===== */
-function parseCSV(t){
-  t=t.replace(/^\uFEFF/,"").replace(/\r/g,"");
-  var first=t.split("\n").slice(0,6).join("\n");
-  var d=[";",",","\t"].map(function(c){return [c,first.split(c).length]}).sort(function(a,b){return b[1]-a[1]})[0][0];
-  var rows=[],row=[],cur="",q=false,i,ch;
-  for(i=0;i<t.length;i++){
-    ch=t[i];
-    if(q){if(ch==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}
-    else if(ch==='"') q=true;
-    else if(ch===d){row.push(cur);cur=""}
-    else if(ch==="\n"){row.push(cur);rows.push(row);row=[];cur=""}
-    else cur+=ch;
-  }
-  if(cur||row.length){row.push(cur);rows.push(row)}
-  return rows.filter(function(r){return r.some(function(c){return c.trim()})});
-}
-function parseAmt(s){
-  s=String(s==null?"":s).replace(/[\s\u00a0€$]/g,"").replace(/\u2212/g,"-").replace(/^\+/,"");
-  if(!/\d/.test(s)) return NaN;
-  var lc=s.lastIndexOf(","), ld=s.lastIndexOf(".");
-  if(lc>-1&&ld>-1) s=lc>ld?s.replace(/\./g,"").replace(",","."):s.replace(/,/g,"");
-  else if(lc>-1) s=s.replace(",",".");
-  return parseFloat(s);
-}
-function parseDt(s){
-  s=String(s||"").trim(); var m;
-  if((m=s.match(/(\d{4})-(\d{2})-(\d{2})/))) return m[1]+"-"+m[2]+"-"+m[3];
-  if((m=s.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/))){
-    var y=+m[3]; if(y<100)y+=2000;
-    if(+m[2]<1||+m[2]>12||+m[1]<1||+m[1]>31) return null;
-    return y+"-"+pad(+m[2])+"-"+pad(+m[1]);
-  }
-  return null;
-}
-var CAT_GUESS={
-  "Courses":/carrefour|leclerc|auchan|lidl|aldi|intermarch|monoprix|franprix|casino|super ?u|picard|biocoop|grand frais|netto|market/i,
-  "Restau":/mcdo|mcdonald|burger|kfc|restaurant|uber ?eats|deliveroo|boulang|pizza|sushi|caf[eé]|starbucks|subway|brasserie|kebab|tacos|paul /i,
-  "Transport":/sncf|ratp|navigo|bolt|total ?energ|esso|shell|carburant|peage|autoroute|blablacar|velib|ter |uber(?! ?eats)|station|parking/i,
-  "Loisirs":/netflix|spotify|disney|cin[eé]ma|steam|playstation|fnac|prime video|twitch|concert|ticket|cultura|decathlon|jeux/i,
-  "Santé":/pharmac|docteur|m[eé]decin|dentiste|mutuelle|optic|doctolib|laboratoire/i
-};
-function guessCat(name){
-  var k, last=state.vcats[state.vcats.length-1];
-  for(k in CAT_GUESS) if(CAT_GUESS[k].test(name)&&state.vcats.indexOf(k)>-1) return k;
-  return last;
-}
-function analyzeCSV(text){
-  var rows=parseCSV(text); if(rows.length<2) throw new Error("vide");
-  var hi=-1,i;
-  for(i=0;i<Math.min(rows.length,12);i++) if(rows[i].some(function(c){return /date/i.test(c)})){hi=i;break}
-  var head=hi>=0?rows[hi].map(function(c){return c.trim().toLowerCase()}):[];
-  var data=rows.slice(hi+1);
-  function find(re){for(var k=0;k<head.length;k++)if(re.test(head[k]))return k;return -1}
-  var cd=find(/date/), cl=find(/libell|label|descr|d[ée]tail|intitul|objet|tiers|b[ée]n[ée]f|nom|motif/);
-  var cDeb=find(/d[ée]bit|sortie/), cAm=find(/montant|amount|somme|valeur/);
-  var s=data[0]||[], k2;
-  if(cd<0){for(k2=0;k2<s.length;k2++)if(parseDt(s[k2])){cd=k2;break}}
-  if(cDeb<0&&cAm<0){for(k2=s.length-1;k2>=0;k2--)if(k2!==cd&&!isNaN(parseAmt(s[k2]))&&/\d/.test(s[k2])){cAm=k2;break}}
-  if(cl<0){var best=-1,bl=0;for(k2=0;k2<s.length;k2++)if(k2!==cd&&k2!==cAm&&k2!==cDeb&&String(s[k2]).trim().length>bl&&isNaN(parseAmt(s[k2]))){best=k2;bl=String(s[k2]).trim().length}cl=best}
-  if(cd<0||(cDeb<0&&cAm<0)) throw new Error("colonnes");
-  var anyNeg=cDeb<0&&data.some(function(r){return parseAmt(r[cAm])<0});
-  var items=[], today=todayISO();
-  data.forEach(function(r){
-    var d=parseDt(r[cd]); if(!d||d>today) return;
-    var a=0;
-    if(cDeb>=0){var v=parseAmt(r[cDeb]); if(isFinite(v)&&v!==0)a=Math.abs(v)}
-    else{var w=parseAmt(r[cAm]); if(isFinite(w)){if(w<0)a=-w; else if(!anyNeg&&w>0)a=w}}
-    if(!(a>0)) return;
-    var n=txt(cl>=0?r[cl]:"",40).replace(/\s+/g," ");
-    items.push({d:d,n:n,a:r2(a),c:guessCat(n)});
-  });
-  return {items:items,noNeg:cDeb<0&&!anyNeg};
-}
-function runCSV(text){
-  var msg=$("csvMsg"), err=$("csvErr"); msg.textContent=""; err.textContent="";
-  var res;
-  try{res=analyzeCSV(text)}catch(e){err.textContent="Je n'ai pas reconnu ce fichier. Il faut au moins une colonne de dates et une colonne de montants.";return}
-  var exist={}; state.spends.forEach(function(p){exist[p.d+"|"+p.a+"|"+p.n.toLowerCase()]=1});
-  var fresh=res.items.filter(function(x){return !exist[x.d+"|"+x.a+"|"+x.n.toLowerCase()]});
-  var dup=res.items.length-fresh.length;
-  if(!fresh.length){err.textContent=res.items.length?"Tout est déjà dans tes dépenses.":"Aucune dépense trouvée dans ce fichier.";return}
-  fresh.sort(function(a,b){return a.d<b.d?-1:1});
-  var total=fresh.reduce(function(s,x){return s+x.a},0);
-  openSheet("Relevé analysé",function(body){
-    var p=el("p","small-p"); p.textContent=fresh.length+" dépenses du "+pISO(fresh[0].d).toLocaleDateString("fr-FR")+" au "+pISO(fresh[fresh.length-1].d).toLocaleDateString("fr-FR")+", pour un total de "+eur(total)+".";
-    body.appendChild(p);
-    var lst=el("div","prev-list");
-    fresh.slice(-30).reverse().forEach(function(x){
-      var r=el("div","pl"); r.appendChild(el("span","",x.n||x.c)); r.appendChild(el("span","num",eur(x.a))); lst.appendChild(r);
-    });
-    body.appendChild(lst);
-    if(dup) body.appendChild(el("p","hint",dup+" déjà présente"+(dup>1?"s":"")+", ignorée"+(dup>1?"s":"")+"."));
-    if(res.noNeg) body.appendChild(el("p","hint","Aucun montant négatif : tout a été compté comme dépense."));
-    body.appendChild(el("p","hint","Les catégories sont devinées d'après le libellé. Tu pourras les corriger une par une."));
-    var btns=el("div","btns"), ok=el("button","sav-btn","Importer"), no=el("button","sav-btn ghost","Annuler");
-    ok.type="button"; no.type="button"; btns.appendChild(ok); btns.appendChild(no); body.appendChild(btns);
-    no.addEventListener("click",closeSheet);
-    ok.addEventListener("click",function(){
-      closeSheet();
-      withUndo(fresh.length+" dépenses importées",function(){
-        fresh.forEach(function(x){state.spends.push({id:uid(),d:x.d,n:x.n,a:x.a,c:x.c})});
-        if(state.spends.length>4000)state.spends=state.spends.slice(-4000);
-        ui.vm=pKey(fresh[fresh.length-1].d);
-      });
-      $("csvBox").value=""; haptic();
-    });
-  });
-}
-$("csvGo").addEventListener("click",function(){
-  var t=$("csvBox").value.trim();
-  if(!t){$("csvErr").textContent="Colle le contenu du fichier ou choisis un fichier.";$("csvMsg").textContent="";return}
-  runCSV(t);
-});
-$("csvFile").addEventListener("change",function(){
-  var f=this.files&&this.files[0]; if(!f)return;
-  var rd=new FileReader();
-  rd.onload=function(){$("csvBox").value=String(rd.result||"");runCSV($("csvBox").value)};
-  rd.onerror=function(){$("csvErr").textContent="Fichier illisible."};
-  rd.readAsText(f); this.value="";
-});
-
 /* ===== catégories fixes ===== */
 $("newCat").addEventListener("submit",function(e){
   e.preventDefault();
@@ -546,7 +356,7 @@ $("newCat").addEventListener("submit",function(e){
 $("catName").addEventListener("input",function(){$("catErr").textContent=""});
 
 /* ===== navigation ===== */
-var VIEWS={home:"vHome",fixes:"vFixes",mois:"vMois",epargne:"vEpargne",bourse:"vBourse",reglages:"vReglages"};
+var VIEWS={home:"vHome",fixes:"vFixes",epargne:"vEpargne",bourse:"vBourse",reglages:"vReglages"};
 function show(v){
   if(!VIEWS[v])v="home";
   Object.keys(VIEWS).forEach(function(k){
@@ -561,22 +371,9 @@ function show(v){
 document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.view)})});
 $("goExp").addEventListener("click",function(){show("fixes")});
 $("goSav").addEventListener("click",function(){show("epargne")});
-$("hmGo").addEventListener("click",function(){show("mois");setTimeout(function(){$("spAmt").focus()},50)});
+$("fixBack").addEventListener("click",function(){show("home")});
+$("goGoals").addEventListener("click",function(){show("epargne");setTimeout(function(){$("goals").scrollIntoView({behavior:"smooth",block:"center"})},50)});
 $("extrasBtn").addEventListener("click",openExtrasSheet);
-
-/* ===== mois : formulaire et navigation ===== */
-$("mPrev").addEventListener("click",function(){ui.vm=pAdd(ui.vm,-1);$("spDate").value=defaultDate();renderMois()});
-$("mNext").addEventListener("click",function(){if(ui.vm!==curP()){ui.vm=pAdd(ui.vm,1);$("spDate").value=defaultDate();renderMois()}});
-$("payBtn").addEventListener("click",function(){openPaySheet(null)});
-$("payDueGo").addEventListener("click",function(){openPaySheet(null)});
-$("spFilter").addEventListener("change",function(){ui.filter=this.value;renderSpendList()});
-$("spForm").addEventListener("submit",function(e){
-  e.preventDefault();
-  var a=num($("spAmt").value); if(!a){$("spAmt").focus();return}
-  var n=$("spName").value, d=RE_D.test($("spDate").value)?$("spDate").value:todayISO();
-  $("spName").value=""; $("spAmt").value="";
-  addSpend(n,a,ui.cat,d,"Dépense ajoutée");
-});
 
 /* ===== salaire ===== */
 var sal=$("salary");
@@ -588,18 +385,14 @@ function renderAll(){
   applyTheme();
   sal.value=state.salary?fmt.format(state.salary):""; fit();
   $("rateIn").value=fmt.format(state.rate);
-  renderRows(); renderChips(); renderCatChips(); renderFilter(); renderOps(); renderQuickEditor(); renderVcatEditor(); renderSettings(); setBalances();
-  $("spDate").value=defaultDate(); $("spDate").max=todayISO();
+  renderRows(); renderOps(); renderSettings(); setBalances();
   updateTotals(); renderSim();
 }
 
 /* ===== démarrage ===== */
 drag($("dot1"),1); drag($("dot2"),2); drag($("dot3"),3);
 document.addEventListener("visibilitychange",function(){
-  if(document.hidden) return;
-  // un nouveau mois a pu commencer pendant que l'appli était en arrière-plan
-  var c=curP(); if(ui.vm===ui.cur) ui.vm=c; ui.cur=c;
-  $("spDate").max=todayISO(); refresh();
+  if(!document.hidden) refresh();
 });
 $("simInit").value=fmt.format(r2(peaTotal()));
 $("simMonth").value=fmt.format(Math.max(0,planPea())); $("simYears").value="10"; $("simRate").value=fmt.format(state.simRate);

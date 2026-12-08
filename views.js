@@ -10,34 +10,6 @@ function rich(parent,parts){
   return parent;
 }
 
-/* ===== accueil : enveloppe du mois ===== */
-function renderEnv(){
-  var cur=curP(), e=env(), spent=spentOf(cur), rest=e-spent, over=rest<0;
-  var dim=pLen(cur), day=pDay(cur), prog=day/dim;
-  var frac=e?spent/e:(spent?1:0);
-  var color=over?"var(--danger)":(e&&frac>prog+0.08?"var(--warn)":"var(--good)");
-  var box=$("envRing"); box.textContent="";
-  var ring=ringEl(frac,e?prog:null,color,216,16);
-  var c=el("div","ringc");
-  c.appendChild(el("span","",over?"Dépassement de":"Il te reste"));
-  c.appendChild(el("b","num"+(over?" neg":""),eur0(Math.abs(rest))));
-  c.appendChild(el("span","num",e?"sur "+eur0(e)+" d'enveloppe":"Aucune enveloppe"));
-  ring.appendChild(c); box.appendChild(ring);
-  var pace=$("pace"); pace.className="pace";
-  if(!e){pace.textContent="Règle la jauge pour définir ton enveloppe"}
-  else if(over){pace.textContent="Enveloppe dépassée de "+eur0(-rest);pace.classList.add("bad")}
-  else{
-    var diff=spent-e*prog;
-    if(diff>e*0.05){pace.textContent=eur0(diff)+" au-dessus du rythme";pace.classList.add("warn")}
-    else if(diff<-e*0.05){pace.textContent=eur0(-diff)+" de marge sur le rythme"}
-    else pace.textContent="Dans le rythme du mois";
-  }
-  var can=$("todayCan"); can.textContent="";
-  if(payLate()) rich(can,["Ton salaire était attendu le ",{b:dEnd(payDue(cur))}," Enregistre-le pour démarrer un nouveau mois."]);
-  else if(rest>0) rich(can,["Tu peux dépenser ",{b:eur(rest/daysLeft())}," par jour jusqu'à ",isPay(cur)?"ta prochaine paie.":"la fin du mois."]);
-  var bars=$("envBars"); bars.textContent=""; bars.appendChild(dayBars(cur,true));
-}
-
 /* ===== accueil : jauge ===== */
 function renderGauge(){
   var t=T(), h1=state.h1, h2=state.h2, h3=state.h3;
@@ -92,43 +64,6 @@ function drag(dot,which){
     else if(k==="Home")nv=0; else if(k==="End")nv=T();
     if(nv!==null){e.preventDefault();set(nv)}
   });
-}
-
-/* ===== accueil : à savoir ===== */
-function renderInsights(){
-  var box=$("insights"); box.textContent="";
-  var cur=curP(), inc=income(), f=fixed(), sp=spendsOf(cur), spent=spentOf(cur), e=env();
-  var s0=pStart(cur), day=pDay(cur), dim=pLen(cur), list=[];
-  if(inc>0&&f>0) list.push(["%",["Tes dépenses fixes pèsent ",{b:fmt0.format(f/inc*100)+" %"}," de tes revenus."]]);
-  if(sp.length){
-    var by={}; sp.forEach(function(p){by[p.c]=(by[p.c]||0)+p.a});
-    var top=Object.keys(by).sort(function(a,b){return by[b]-by[a]})[0];
-    list.push(["★",["Ton plus gros poste ce mois-ci : ",{b:top},", ",{b:eur0(by[top])}," (",fmt0.format(by[top]/spent*100)+" % de tes dépenses du mois)."]]);
-  }
-  var last=pAdd(cur,-1), ls=pStart(last), lastTo=last===cur?0:spendsOf(last).filter(function(p){return dDiff(ls,p.d)<day}).reduce(function(s,p){return s+p.a},0);
-  var than=isPay(last)?"que le mois précédent":"qu'en "+monthWord(last);
-  if(lastTo>0&&spent>0){
-    var df=(spent-lastTo)/lastTo*100;
-    if(Math.abs(df)<5) list.push(["≈",["Au même stade du mois, tu dépenses autant "+than+"."]]);
-    else list.push([df<0?"↓":"↑",["Au même stade du mois, tu dépenses ",{b:fmt0.format(Math.abs(df))+" % de "+(df<0?"moins":"plus")}," "+than+"."]]);
-  }
-  if(e>0&&day>=5&&spent>0){
-    var pj=spent/day*dim;
-    list.push(["→",["À ce rythme, tu finis le mois à ",{b:eur0(pj)}," sur ",eur0(e)," d'enveloppe."+(pj>e?" Il faudra ralentir.":"")]]);
-  }
-  var free=0, i, has={};
-  sp.forEach(function(p){has[dDiff(s0,p.d)]=1});
-  for(i=0;i<day;i++) if(!has[i]) free++;
-  if(day>=7&&free>0) list.push(["○",["Tu as passé ",{b:free+(free>1?" jours":" jour")}," sans dépense ce mois-ci."]]);
-  if(state.goals.length){
-    var g=state.goals[0], est=goalEstimate(g,balanceOf(g.c));
-    list.push(["◎",[goalName(g)+" : ",{b:est.done?"atteint":est.short}]]);
-  }
-  list.slice(0,5).forEach(function(x){
-    var r=el("div","in"); r.appendChild(el("i","",x[0]));
-    r.appendChild(rich(el("div",""),x[1])); box.appendChild(r);
-  });
-  if(!list.length) box.appendChild(el("p","empty","Ajoute des dépenses pour voir des conseils."));
 }
 
 /* ===== fixes ===== */
@@ -240,7 +175,6 @@ function updateTotals(){
   $("expRest").textContent=eur(T());
   $("eqFixed").textContent=eur(f);
   $("reste").textContent=eur(T());
-  $("reste2").textContent=eur(T());
   var xs=inc-state.salary;
   $("extrasBtn").textContent=xs>0?"+ "+eur(xs)+" d'autres revenus · total "+eur(inc):"+ Ajouter un autre revenu";
   var pf=inc?Math.min(100,f/inc*100):0;
@@ -248,213 +182,21 @@ function updateTotals(){
   var items=[]; state.cats.forEach(function(c){
     var v=state.rows.reduce(function(t,r){return r.c===c?t+r.a:t},0); if(v>0)items.push({n:c,v:v,color:fcol(c)});
   });
-  breakdown($("cats"),items,{label:"par mois",empty:"Aucune dépense fixe pour le moment.",size:124});
   breakdown($("fixDonut"),items,{label:"par mois",empty:"Aucune dépense fixe pour le moment.",size:132});
   refresh(); save();
 }
 function refresh(){
-  renderPay(); renderGauge(); renderEnv(); renderSavings(); renderMois(); renderInsights(); renderBourse();
+  renderGauge(); renderSavings(); renderHome(); renderBourse();
 }
 
-/* ===== mois ===== */
-function defaultDate(){var t=todayISO(),e=pEnd(ui.vm);return ui.vm===curP()||e>t?t:e}
-function renderMois(){
-  var cur=curP(); if(allPeriods().indexOf(ui.vm)<0) ui.vm=cur;
-  var vm=ui.vm, isCur=vm===cur, spent=spentOf(vm), list=spendsOf(vm);
-  $("mTitle").textContent=pLabel(vm);
-  $("mNext").disabled=isCur; $("mPrev").disabled=allPeriods()[0]===vm;
-  var e=env(), big=$("mRest");
-  if(isCur){
-    var rest=e-spent, over=rest<0, used=e?Math.min(100,spent/e*100):(spent?100:0);
-    $("mLabel").textContent="Reste sur l'enveloppe du mois";
-    big.textContent=over?"\u2212"+eur(-rest):eur(rest); big.classList.toggle("neg",over);
-    $("mSub").textContent=e?(over?"Enveloppe dépassée · ":"")+eur(spent)+" dépensés sur "+eur(e):"Aucune enveloppe : règle la jauge sur l'accueil.";
-    $("mBar").style.width=used+"%"; $("mBar").classList.toggle("over",over); $("mBar2").style.width=(100-used)+"%";
-    var perDay=rest>0?rest/daysLeft():0;
-    $("mK1").textContent="Par jour"; $("mK2").textContent="Par semaine";
-    $("mDay").textContent=eur(perDay); $("mWeek").textContent=eur(perDay*7);
-    if(payLate()){$("mDay").textContent="—";$("mWeek").textContent="—"}
-  }else{
-    $("mLabel").textContent="Dépensé ce mois-là";
-    big.textContent=eur(spent); big.classList.remove("neg");
-    $("mSub").textContent=list.length+(list.length>1?" dépenses":" dépense")+(e?" · enveloppe actuelle "+eur0(e):"");
-    var u=e?Math.min(100,spent/e*100):(spent?100:0);
-    $("mBar").style.width=u+"%"; $("mBar").classList.toggle("over",e&&spent>e); $("mBar2").style.width=(100-u)+"%";
-    $("mK1").textContent="Moyenne par jour"; $("mK2").textContent="Dépense moyenne";
-    $("mDay").textContent=eur(spent/pLen(vm)); $("mWeek").textContent=eur(list.length?spent/list.length:0);
+/* ===== accueil : épargne et plan du mois ===== */
+function renderHome(){
+  var tot=balanceOf("total"), pts=series(), g=$("hGain"); g.textContent=""; g.className="hgain num";
+  if(pts.length>=2){
+    var pr=pts[pts.length-2], d=tot-(pr.l+pr.p+pr.c);
+    if(Math.abs(d)>=0.5) g.textContent=sg(d)+" depuis fin "+monthWord(pr.m); g.classList.add(d>=0?"up":"down");
   }
-  renderAnalysis(); $("spDays").textContent=""; $("spDays").appendChild(dayBars(vm,false));
-  renderSpendList(); renderHist();
-}
-function renderAnalysis(){
-  var vm=ui.vm, list=spendsOf(vm), by={};
-  list.forEach(function(p){by[p.c]=(by[p.c]||0)+p.a});
-  var items=Object.keys(by).map(function(c){return {n:c,v:by[c],color:vcol(c)}});
-  breakdown($("spDonut"),items,{label:"dépensés",empty:"Aucune dépense ce mois-là.",size:132});
-  var st=$("spStats"); st.textContent="";
-  var spent=list.reduce(function(s,p){return s+p.a},0), days=vm===curP()?pDay(vm):pLen(vm);
-  var big=list.reduce(function(m,p){return Math.max(m,p.a)},0);
-  [["Moyenne/jour",eur0(spent/days)],["Plus grosse",eur0(big)],["Dépenses",String(list.length)]].forEach(function(x){
-    var s=el("div","stat"); s.appendChild(el("div","k",x[0])); s.appendChild(el("div","v num",x[1])); st.appendChild(s);
-  });
-}
-function renderFilter(){
-  var sel=$("spFilter"); sel.textContent="";
-  var o=el("option","","Toutes les catégories"); o.value=""; sel.appendChild(o);
-  state.vcats.forEach(function(c){var x=el("option","",c);x.value=c;sel.appendChild(x)});
-  if(state.vcats.indexOf(ui.filter)<0)ui.filter="";
-  sel.value=ui.filter;
-}
-function renderSpendList(){
-  var box=$("spList"); box.textContent="";
-  var all=spendsOf(ui.vm).map(function(p,i){return {p:p,i:i}})
-    .filter(function(o){return !ui.filter||o.p.c===ui.filter})
-    .sort(function(a,b){return a.p.d<b.p.d?1:a.p.d>b.p.d?-1:b.i-a.i});
-  var total=0, last=null, dayTot={};
-  all.forEach(function(o){total+=o.p.a;dayTot[o.p.d]=(dayTot[o.p.d]||0)+o.p.a});
-  all.forEach(function(o){
-    var p=o.p;
-    if(p.d!==last){
-      var h=el("div","dayh"); h.appendChild(el("span","",dayLabel(p.d))); h.appendChild(el("span","num",eur(dayTot[p.d]))); box.appendChild(h); last=p.d;
-    }
-    var b=el("button","sp"); b.type="button"; b.setAttribute("aria-label","Modifier : "+(p.n||p.c)+" "+eur(p.a));
-    var dot=el("i"); dot.style.background=vcol(p.c); b.appendChild(dot);
-    var mid=el("span",""); mid.appendChild(el("div","t",p.n||p.c)); if(p.n)mid.appendChild(el("div","s",p.c)); b.appendChild(mid);
-    b.appendChild(el("span","a num",eur(p.a)));
-    b.addEventListener("click",function(){openSpendSheet(p)});
-    box.appendChild(b);
-  });
-  if(!all.length) box.appendChild(el("p","empty",ui.filter?"Rien dans cette catégorie.":"Aucune dépense ce mois-là."));
-  $("spTotal").textContent=eur(total);
-}
-function renderHist(){
-  var all=allPeriods(), months=all.slice(-6).map(function(P){return {m:P,v:spentOf(P)}}), i;
-  var hc=$("histChart"); hc.textContent="";
-  hc.appendChild(monthBars(months,ui.vm,function(m){ui.vm=m;$("spDate").value=defaultDate();renderMois();window.scrollTo({top:0,behavior:"smooth"})}));
-  var box=$("histList"); box.textContent="";
-  var rows=[], m2;
-  for(i=all.length-2;i>=0&&rows.length<24;i--){
-    m2=all[i]; var sp=spentOf(m2), sv=netSaved(m2);
-    if(sp>0||sv!==0) rows.push({m:m2,sp:sp,sv:sv});
-  }
-  var mx=rows.reduce(function(x,r){return Math.max(x,r.sp)},0);
-  rows.forEach(function(r){
-    var d=el("button","hist"); d.type="button";
-    var h=el("div","hh"); h.appendChild(el("span","",pLabel(r.m))); h.appendChild(el("span","num",eur(r.sp))); d.appendChild(h);
-    var t=el("div","track"), f=el("span","fill"); f.style.width=(mx?r.sp/mx*100:0)+"%"; t.appendChild(f); d.appendChild(t);
-    var s=el("div","hs"); s.appendChild(el("span","","Voir le détail"));
-    var b=el("b","num",(r.sv>=0?"Épargné ":"Retiré ")+eur(Math.abs(r.sv))); if(r.sv<0)b.style.color="var(--danger)";
-    s.appendChild(b); d.appendChild(s);
-    d.addEventListener("click",function(){ui.vm=r.m;$("spDate").value=defaultDate();renderMois();window.scrollTo({top:0,behavior:"smooth"})});
-    box.appendChild(d);
-  });
-  if(!rows.length) box.appendChild(el("p","empty","Les mois passés apparaîtront ici."));
-}
-function renderChips(){
-  var box=$("chips"); box.textContent="";
-  state.quick.forEach(function(q){
-    var b=el("button","chip",q.n); b.type="button"; b.appendChild(el("small","num",eur(q.a)));
-    b.addEventListener("click",function(){addSpend(q.n,q.a,q.c,todayISO(),"«"+q.n+"» ajouté")});
-    box.appendChild(b);
-  });
-  if(!state.quick.length) box.appendChild(el("p","empty","Ajoute des raccourcis dans les réglages."));
-}
-function renderCatChips(){
-  var box=$("spCats"); box.textContent="";
-  if(state.vcats.indexOf(ui.cat)<0) ui.cat=state.vcats[0];
-  state.vcats.forEach(function(c){
-    var b=el("button","cc"); b.type="button"; b.setAttribute("aria-pressed",c===ui.cat?"true":"false");
-    var d=el("i"); d.style.background=vcol(c); b.appendChild(d); b.appendChild(document.createTextNode(c));
-    b.addEventListener("click",function(){
-      ui.cat=c; box.querySelectorAll(".cc").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
-    });
-    box.appendChild(b);
-  });
-}
-function addSpend(n,a,c,d,msg){
-  haptic();
-  var day=d||todayISO();
-  withUndo(msg||"Dépense ajoutée",function(){
-    state.spends.push({id:uid(),d:day,n:txt(n,40),a:a,c:state.vcats.indexOf(c)>-1?c:state.vcats[state.vcats.length-1]});
-    if(state.spends.length>4000)state.spends=state.spends.slice(-4000);
-    ui.vm=pKey(day);
-  });
-  $("spDate").value=defaultDate();
-}
-function openSpendSheet(p){
-  openSheet("Modifier la dépense",function(body){
-    var name=el("input"); name.type="text"; name.maxLength=40; name.value=p.n; name.placeholder="Nom (facultatif)";
-    var amt=amountInput(p.a,"Montant"); amt.classList.add("amt-in");
-    var date=el("input"); date.type="date"; date.value=p.d; date.max=todayISO();
-    var cat=el("select"); state.vcats.forEach(function(c){var o=el("option","",c);o.value=c;if(c===p.c)o.selected=true;cat.appendChild(o)});
-    body.appendChild(field("Montant (€)",amt)); body.appendChild(field("Nom",name)); body.appendChild(field("Catégorie",cat)); body.appendChild(field("Date",date));
-    var err=el("p","err"); err.setAttribute("role","alert"); body.appendChild(err);
-    var btns=el("div","btns"), ok=el("button","sav-btn","Enregistrer"), del=el("button","sav-btn danger","Supprimer");
-    ok.type="button"; del.type="button"; btns.appendChild(ok); btns.appendChild(del); body.appendChild(btns);
-    var cancel=el("button","link","Fermer"); cancel.type="button"; cancel.addEventListener("click",closeSheet); body.appendChild(cancel);
-    ok.addEventListener("click",function(){
-      var a=num(amt.value); if(!a){err.textContent="Indique un montant.";return}
-      if(!RE_D.test(date.value)){err.textContent="Date invalide.";return}
-      closeSheet();
-      withUndo("Dépense modifiée",function(){p.a=a;p.n=txt(name.value,40);p.c=cat.value;p.d=date.value;ui.vm=pKey(p.d)});
-    });
-    del.addEventListener("click",function(){
-      closeSheet();
-      withUndo("Dépense supprimée",function(){state.spends=state.spends.filter(function(z){return z.id!==p.id})});
-    });
-  });
-}
-
-/* ===== paie : le mois de l'appli démarre le jour où le salaire est enregistré ===== */
-function renderPay(){
-  var P=curP(), pay=isPay(P), late=payLate();
-  $("month").textContent=pLabel(P);
-  var info=$("payInfo");
-  if(!pay) info.textContent="Ton mois démarrera le jour où tu enregistres ton salaire.";
-  else if(late) info.textContent="Salaire attendu depuis le "+dEnd(payDue(P));
-  else{var n=dDiff(todayISO(),payDue(P));info.textContent="Mois démarré le "+dShort(P)+" · prochaine paie vers le "+dShort(payDue(P))+" (dans "+n+(n>1?" jours)":" jour)")}
-  $("payDue").hidden=!late;
-  if(late) $("payDueText").textContent="Paie attendue le "+dEnd(payDue(P))+" Tu l'as reçue ?";
-}
-function openPaySheet(edit){
-  openSheet(edit?"Modifier la paie":"J'ai reçu mon salaire",function(body){
-    var amt=amountInput(edit?edit.a:state.salary,"Montant du salaire reçu"); amt.classList.add("amt-in");
-    var date=el("input"); date.type="date"; date.value=edit?edit.d:todayISO(); date.max=todayISO();
-    body.appendChild(field("Montant reçu (€)",amt)); body.appendChild(field("Reçu le",date));
-    if(!edit) body.appendChild(el("p","hint","Un nouveau mois commence ce jour-là : l'enveloppe, les dépenses et l'épargne du mois repartent de zéro jusqu'à ta prochaine paie."));
-    var err=el("p","err"); err.setAttribute("role","alert"); body.appendChild(err);
-    var btns=el("div","btns"), ok=el("button","sav-btn",edit?"Enregistrer":"Démarrer le nouveau mois"); ok.type="button"; btns.appendChild(ok);
-    var del=null; if(edit){del=el("button","sav-btn danger","Supprimer");del.type="button";btns.appendChild(del)}
-    body.appendChild(btns);
-    var cancel=el("button","link","Fermer"); cancel.type="button"; cancel.addEventListener("click",closeSheet); body.appendChild(cancel);
-    ok.addEventListener("click",function(){
-      var a=num(amt.value), d=date.value;
-      if(!a){err.textContent="Indique le montant reçu.";return}
-      if(!RE_D.test(d)||d>todayISO()){err.textContent="Choisis une date passée ou aujourd'hui.";return}
-      closeSheet(); haptic();
-      withUndo(edit?"Paie modifiée":"Nouveau mois démarré le "+dShort(d),function(){
-        state.pays=state.pays.filter(function(x){return x.d!==d&&!(edit&&x.d===edit.d)});
-        state.pays.push({d:d,a:a}); state.pays.sort(function(x,y){return x.d<y.d?-1:1});
-        if(state.pays[state.pays.length-1].d===d) state.salary=a;
-        ui.vm=ui.cur=curP();
-      });
-    });
-    if(del) del.addEventListener("click",function(){
-      closeSheet();
-      withUndo("Paie supprimée",function(){state.pays=state.pays.filter(function(x){return x.d!==edit.d});ui.vm=ui.cur=curP()});
-    });
-    if(!edit&&state.pays.length){
-      var h=el("div","label field-l","Paies enregistrées"); h.style.marginTop="18px"; body.appendChild(h);
-      var box=el("div","");
-      state.pays.slice().reverse().slice(0,12).forEach(function(x){
-        var b=el("button","opr"); b.type="button"; b.setAttribute("aria-label","Modifier la paie du "+dShort(x.d));
-        b.appendChild(el("span","m",dShort(x.d)));
-        var mid=el("span",""); mid.appendChild(el("div","t","Salaire")); mid.appendChild(el("div","s num",pLabel(x.d))); b.appendChild(mid);
-        b.appendChild(el("span","v num pos",eur(x.a)));
-        b.addEventListener("click",function(){openPaySheet(x)});
-        box.appendChild(b);
-      });
-      body.appendChild(box);
-    }
-  });
+  var e=currentDepot(), l=state.h1, p=planPea(), c=planCto(), same=e&&e.l===l&&e.p===p&&e.t===c, b=$("hAdd");
+  b.disabled=!!same||(!e&&!(l+p+c));
+  b.textContent=same?"Ce mois est déjà ajouté au suivi":(e?"Mettre à jour ce mois":"Ajouter ce mois au suivi · +"+eur0(l+p+c));
 }
