@@ -1,5 +1,5 @@
 const CACHE = "budget3c-v19";
-const FILES = ["./", "index.html", "styles.css", "mono.css", "pro.css", "core.js", "charts.js", "views.js", "bourse.js", "plus.js", "app.js", "manifest.webmanifest",
+const FILES = ["./", "index.html", "styles.css", "mono.css", "pro.css", "core.js", "charts.js", "views.js", "bourse.js", "plus.js", "app.js", "pro.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {

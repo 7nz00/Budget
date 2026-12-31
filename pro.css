@@ -43,3 +43,12 @@
 :root[data-design="pro"] .dsg{background:var(--surface)}
 :root[data-design="pro"] .dsg[aria-checked="true"]{border-color:var(--accent)}
 :root[data-design="pro"] .dot{width:32px;height:32px;margin-left:-16px;top:7px}
+/* accueil « Patrimoine » */
+:root[data-design="pro"] .savhero .patri b{font-size:44px}
+:root[data-design="pro"] .savhero .stats3{grid-template-columns:1fr;gap:0}
+:root[data-design="pro"] .savhero .stats3 .stat{display:flex;justify-content:space-between;align-items:center;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0}
+:root[data-design="pro"] .savhero .stats3 .stat .v{color:var(--ink)}
+:root[data-design="pro"] .spark .chart{height:110px}
+:root[data-design="pro"] .pos{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:12px 0}
+:root[data-design="pro"] .pos:last-child{border-bottom:0}
+:root[data-design="pro"] .tabs button{font-size:10px}
