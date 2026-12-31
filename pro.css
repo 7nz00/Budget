@@ -1,0 +1,45 @@
+/* ===================== STYLE « PRO » =====================
+   Activé par Réglages → Style → Pro (data-design="pro" sur <html>).
+   Graphite, cartes nettes à bordure fine, chiffres alignés, un seul accent. */
+:root[data-design="pro"],:root[data-design="pro"][data-accent]{
+  --bg:#0d1015;--surface:#151920;--ink:#f1f3f6;--muted:#8a93a3;--line:#242a34;
+  --accent:#7c95ff;--accent-soft:#1d2338;--on-accent:#0b0f1c;--track:#222833;--chip:#1e232c;--slate:#667085;
+  --livret:#7c95ff;--pea:#3ec6b5;--cto:#c49bff;--depenses:#e3a85a;--danger:#f26d6d;
+  --good:#3ecf8e;--warn:#e3a85a;--out:#f26d6d;--up:#3ecf8e;--down:#f26d6d;--incomeglow:transparent;--shadow:none;
+}
+:root[data-design="pro"],:root[data-design="pro"] body{background:#0d1015}
+:root[data-design="pro"] body{background-image:none}
+:root[data-design="pro"] *{text-shadow:none!important}
+:root[data-design="pro"] #splash{background:#0d1015}
+:root[data-design="pro"] header h1{font-size:24px;font-weight:700;letter-spacing:-.02em}
+:root[data-design="pro"] .card,:root[data-design="pro"] .hero,:root[data-design="pro"] .banner{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:18px}
+:root[data-design="pro"] .card h2{font-size:15px;font-weight:600;letter-spacing:0;color:var(--ink)}
+:root[data-design="pro"] .label,:root[data-design="pro"] .stat .k{color:var(--muted);font-weight:500}
+:root[data-design="pro"] .patri b,:root[data-design="pro"] .big-total{font-size:38px;font-weight:600;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+:root[data-design="pro"] .salary-wrap input{font-size:44px;font-weight:600;color:var(--ink);background:transparent}
+:root[data-design="pro"] .salary-wrap .eur{color:var(--muted);font-weight:500}
+:root[data-design="pro"] .stat,:root[data-design="pro"] .hero .stat,:root[data-design="pro"] .stat.good,:root[data-design="pro"] .hero .stat.good,:root[data-design="pro"] .line,:root[data-design="pro"] .acct,:root[data-design="pro"] .goal,:root[data-design="pro"] .prev-list,:root[data-design="pro"] .taxb{background:#1b2029;border:1px solid var(--line);border-radius:12px;box-shadow:none}
+:root[data-design="pro"] .stat .v,:root[data-design="pro"] .line .v,:root[data-design="pro"] .acct .bal b{font-weight:600;font-variant-numeric:tabular-nums}
+:root[data-design="pro"] .sav-btn{background:var(--accent);color:var(--on-accent);border-radius:10px;box-shadow:none;font-weight:600}
+:root[data-design="pro"] .sav-btn.ghost,:root[data-design="pro"] .sav-btn.danger{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+:root[data-design="pro"] .sav-btn.danger{color:var(--danger)}
+:root[data-design="pro"] .more,:root[data-design="pro"] .add,:root[data-design="pro"] .pill,:root[data-design="pro"] .chip,:root[data-design="pro"] .cc,:root[data-design="pro"] .hbtn,:root[data-design="pro"] .file-btn{background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:none}
+:root[data-design="pro"] .cc[aria-pressed="true"],:root[data-design="pro"] .sim-presets .chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+:root[data-design="pro"] .seg2{background:var(--chip);border-radius:10px}
+:root[data-design="pro"] .seg2 button[aria-pressed="true"]{background:#2b3240;color:var(--ink);border-radius:8px}
+:root[data-design="pro"] input,:root[data-design="pro"] select,:root[data-design="pro"] textarea{background:var(--chip);border:1px solid var(--line);border-radius:10px;color:var(--ink)}
+:root[data-design="pro"] .salary-wrap input,:root[data-design="pro"] .acct .bal input,:root[data-design="pro"] .cashrow input{background:transparent;border-color:transparent}
+:root[data-design="pro"] .split .f{background:#4a5263}
+:root[data-design="pro"] .split .r{background:var(--accent);box-shadow:none}
+:root[data-design="pro"] .dot{background:#fff;box-shadow:0 0 0 3px var(--surface),0 1px 6px rgba(0,0,0,.5)}
+:root[data-design="pro"] .ringw .arc{filter:none}
+:root[data-design="pro"] .bars .col i{box-shadow:none}
+:root[data-design="pro"] .tabs{background:rgba(13,16,21,.94);border-top:1px solid var(--line)}
+:root[data-design="pro"] .tabs button[aria-current="page"]{color:var(--ink)}
+:root[data-design="pro"] .tabs button[aria-current="page"]::before{display:none}
+:root[data-design="pro"] .panel{background:var(--surface);border:1px solid var(--line);border-radius:18px 18px 0 0}
+:root[data-design="pro"] #toast{background:#1b2029;color:var(--ink);border:1px solid var(--line)}
+:root[data-design="pro"] .sw{opacity:.35;pointer-events:none}
+:root[data-design="pro"] .dsg{background:var(--surface)}
+:root[data-design="pro"] .dsg[aria-checked="true"]{border-color:var(--accent)}
+:root[data-design="pro"] .dot{width:32px;height:32px;margin-left:-16px;top:7px}

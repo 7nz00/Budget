@@ -18,11 +18,12 @@ try{
   var dark=s.theme==="dark"||(s.theme!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
   r.dataset.theme=dark?"dark":"light";
   if(s.accent)r.dataset.accent=s.accent;
-  if(s.design){r.dataset.design=s.design;if(s.design==="mono")document.getElementById("themeColor").setAttribute("content","#000000")}
+  if(s.design){r.dataset.design=s.design;if(s.design==="mono")document.getElementById("themeColor").setAttribute("content","#000000");if(s.design==="pro")document.getElementById("themeColor").setAttribute("content","#0d1015")}
 }catch(e){}
 </script>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="mono.css">
+<link rel="stylesheet" href="pro.css">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -335,7 +336,8 @@ try{
 
 <script src="core.js"></script>
 <script src="charts.js"></script>
-<script src="views.js"></script>
+<script src="views.js"></script>
+
 <script src="bourse.js"></script>
 <script src="plus.js"></script>
 <script src="app.js"></script>
