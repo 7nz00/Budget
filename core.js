@@ -14,7 +14,7 @@ var ACCTS=["livret","pea","cto"];
 var DESIGNS=[
   {id:"verre",n:"Verre",d:"Couleurs, transparence et reflets",bg:"linear-gradient(150deg,#3b3f9e,#0f6f6a 55%,#0b1020)",fg:"#eef2ff",ac:"#5eead4"},
   {id:"mono",n:"Minimal",d:"Noir et blanc, épuré, chiffres en avant",bg:"#000",fg:"#fff",ac:"#30d158"},
-  {id:"pro",n:"Pro",d:"Vue patrimoine, sobre et précise",bg:"#151920",fg:"#f1f3f6",ac:"#7c95ff"}
+  {id:"pro",n:"Pro",d:"Vue patrimoine en verre sombre",bg:"linear-gradient(150deg,#27324a,#0c1014)",fg:"#eceef1",ac:"#8ea4c8"}
 ];
 function designIds(){return DESIGNS.map(function(x){return x.id})}
 // Fiscalité 2026 : prélèvements sociaux 18,6 % (PS ci-dessus) + impôt 12,8 % = flat tax 31,4 %.
@@ -266,7 +266,7 @@ function effTheme(){return state.theme==="auto"?(mq&&mq.matches?"dark":"light"):
 function applyTheme(){
   var r=document.documentElement, t=effTheme();
   r.dataset.theme=t; r.dataset.accent=state.accent; r.dataset.design=state.design;
-  $("themeColor").setAttribute("content",state.design==="mono"?"#000000":state.design==="pro"?"#0d1015":"#0b1020");
+  $("themeColor").setAttribute("content",state.design==="mono"?"#000000":state.design==="pro"?"#07090c":"#0b1020");
 }
 if(mq&&mq.addEventListener) mq.addEventListener("change",function(){if(state.theme==="auto")applyTheme()});
 
