@@ -3,7 +3,7 @@ name: Cours de bourse
 # (un seul fichier, cours.json). L'appli lit ce fichier. Aucune donnée personnelle ici.
 on:
   schedule:
-    - cron: "17 7-21 * * 1-5"
+    - cron: "2-57/5 7-21 * * 1-5"
   workflow_dispatch:
   push:
     branches: [main]

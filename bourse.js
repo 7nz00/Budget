@@ -396,7 +396,7 @@ $("bxTxMore").addEventListener("click",function(){ui.showAllTx=!ui.showAllTx;ren
 $("bxPeaOpen").addEventListener("change",function(){state.pf.peaOpen=RE_M.test(this.value)?this.value:"";save();renderBourse()});
 
 /* ===== cours automatiques (Twelve Data + taux de change BCE via Frankfurter) ===== */
-var KEY_API="budget-cours-cle", AUTO_EVERY=30*60*1000, quoteBusy=false;
+var KEY_API="budget-cours-cle", AUTO_EVERY=5*60*1000, KEY_EVERY=30*60*1000, lastKey=0, quoteBusy=false;
 function apiKey(){try{return localStorage.getItem(KEY_API)||""}catch(e){return ""}}
 function setApiKey(k){try{if(k)localStorage.setItem(KEY_API,k);else localStorage.removeItem(KEY_API)}catch(e){}}
 function getJSON(u){return fetch(u).then(function(r){return r.json()})}
@@ -449,7 +449,7 @@ function fetchQuotes(force){
   if(!force&&Date.now()-state.pf.auto<AUTO_EVERY) return Promise.resolve(null);
   var h=holdings(), held=state.pf.lines.filter(function(l){return h[l.id].q>0});
   var ids=held.filter(coursCode).map(function(l){return l.id});
-  if(!ids.length) return fetchKeyQuotes(key,[]);
+  if(!ids.length) return fetchKeyQuotes(key,[],force);
   quoteBusy=true; renderAutoStatus();
   return loadCours().then(function(q){
     var done=[];
@@ -463,7 +463,7 @@ function fetchQuotes(force){
   },function(){return null}).then(function(done){
     quoteBusy=false;
     if(done&&done.length){state.pf.auto=Date.now();recordSnap();save();refresh()}
-    return fetchKeyQuotes(key,done||[]).then(function(r){
+    return fetchKeyQuotes(key,done||[],force).then(function(r){
       var n=done?done.length:0, miss=ids.filter(function(id){return !done||done.indexOf(id)<0});
       if(r&&!r.none&&!r.offline) return {ok:r.ok+n,fail:r.fail};
       renderAutoStatus();
@@ -473,8 +473,10 @@ function fetchQuotes(force){
   });
 }
 /* Twelve Data, avec la clé de l'utilisateur, pour ce qui n'est pas dans le fichier de cours */
-function fetchKeyQuotes(key,skip){
-  if(!key) return Promise.resolve(null);
+function fetchKeyQuotes(key,skip,force){
+  // la formule gratuite est limitée en requêtes : 30 minutes entre deux passages automatiques
+  if(!key||(!force&&Date.now()-lastKey<KEY_EVERY)) return Promise.resolve(null);
+  lastKey=Date.now();
   var h=holdings();
   var todo=state.pf.lines.filter(function(l){return h[l.id].q>0&&l.tk&&skip.indexOf(l.id)<0})
     .sort(function(a,b){return (a.pxd||"")<(b.pxd||"")?-1:1}).slice(0,8)
@@ -555,3 +557,4 @@ $("apiDel").addEventListener("click",function(){
 });
 document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(maybeAutoQuotes,800)});
 setTimeout(maybeAutoQuotes,1500);
+setInterval(function(){if(!document.hidden)maybeAutoQuotes()},60*1000); // appli ouverte : nouveau passage dès que 5 minutes sont écoulées
