@@ -205,12 +205,18 @@ function openTxSheet(kind,lineId){
     var sel=el("select"); sel.setAttribute("aria-label","Action");
     var selF=field("Action",sel); body.appendChild(selF);
     var nb=el("div",""), name=textInput("","Ex. : Nvidia","Nom de l'action"), tk=textInput("","Ex. : NVDA","Code de l'action (facultatif)",16), mic="";
-    nb.appendChild(el("label","label field-l","Chercher l'action"));
+    nb.appendChild(el("label","label field-l","Choix rapide (cours automatique)"));
+    var acctSeg;
+    nb.appendChild(catalogPicker(function(c){
+      name.value=c.n; tk.value=c.k; mic=c.m; acct=c.a;
+      acctSeg.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.k===acct?"true":"false")}); sync();
+    }));
+    nb.appendChild(el("label","label field-l","Ou chercher une autre action"));
     nb.appendChild(codePicker(function(r){if(!txt(name.value,40))name.value=r.instrument_name;tk.value=r.symbol;mic=r.mic_code||""}));
     nb.appendChild(field("Nom",name)); nb.appendChild(field("Code (pour les cours automatiques)",tk));
     tk.addEventListener("input",function(){mic=""});
     nb.appendChild(el("label","label field-l","Compte"));
-    nb.appendChild(segPick([["cto","Compte-titres"],["pea","PEA"]],acct,function(v){acct=v;sync()}));
+    acctSeg=segPick([["cto","Compte-titres"],["pea","PEA"]],acct,function(v){acct=v;sync()}); nb.appendChild(acctSeg);
     var peaHint=el("p","hint","Seules les actions européennes (et certains ETF) vont sur un PEA. Nvidia, Apple, Tesla… vont sur le compte-titres.");
     peaHint.style.margin="0"; nb.appendChild(peaHint);
     body.appendChild(nb);
@@ -276,6 +282,7 @@ function openTxSheet(kind,lineId){
         recordSnap();
       });
       setBalances(); renderOps(); haptic();
+      if(coursCode(line)) setTimeout(function(){fetchQuotes(true)},300);
     });
   });
 }
@@ -314,7 +321,9 @@ function openLineSheet(l){
     var px=amountInput(x.px,"Cours actuel en euros");
     body.appendChild(field("Cours actuel (€)"+(l.pxd?" · noté le "+shortDate(l.pxd):""),px));
     var g=el("div","grid2"); g.appendChild(field("Nom",name)); g.appendChild(field("Code",tk)); body.appendChild(g);
-    body.appendChild(el("label","label field-l","Changer le code (cours automatiques)"));
+    body.appendChild(el("label","label field-l","Relier à un cours automatique"));
+    body.appendChild(catalogPicker(function(c){tk.value=c.k;mic=c.m}));
+    body.appendChild(el("label","label field-l","Ou chercher un autre code"));
     body.appendChild(codePicker(function(r){tk.value=r.symbol;mic=r.mic_code||""}));
     var err=el("p","err"); err.setAttribute("role","alert"); body.appendChild(err);
     var save1=el("button","sav-btn","Enregistrer"); save1.type="button"; body.appendChild(save1);
@@ -333,6 +342,7 @@ function openLineSheet(l){
         if(r2(p)!==r2(x.px)||!z.pxd){z.px=p;z.pxd=todayISO()}
         recordSnap();
       });
+      var z2=pfLine(l.id); if(z2&&coursCode(z2)) setTimeout(function(){fetchQuotes(true)},300);
     });
     buy.addEventListener("click",function(){openTxSheet("achat",l.id)});
     sell.addEventListener("click",function(){openTxSheet("vente",l.id)});
@@ -376,7 +386,8 @@ function openPxSheet(){
 
 $("bxAdd").addEventListener("click",function(){openTxSheet("achat",null)});
 $("bxPx").addEventListener("click",function(){
-  if(!apiKey()){openPxSheet();return}
+  var h=holdings();
+  if(!apiKey()&&!state.pf.lines.some(function(l){return h[l.id].q>0&&coursCode(l)})){openPxSheet();return}
   var b=this; b.disabled=true; b.textContent="Mise à jour…";
   fetchQuotes(true).then(function(r){b.disabled=false;b.textContent="Mettre à jour les cours";if(r)showToast(quoteSummary(r),null)});
 });
@@ -434,10 +445,38 @@ function codePicker(onPick){
    Formule gratuite : 8 requêtes par minute, donc 8 actions au plus par passage (les plus anciennes d'abord). */
 function fetchQuotes(force){
   var key=apiKey();
-  if(!key||quoteBusy) return Promise.resolve(null);
+  if(quoteBusy) return Promise.resolve(null);
   if(!force&&Date.now()-state.pf.auto<AUTO_EVERY) return Promise.resolve(null);
+  var h=holdings(), held=state.pf.lines.filter(function(l){return h[l.id].q>0});
+  var ids=held.filter(coursCode).map(function(l){return l.id});
+  if(!ids.length) return fetchKeyQuotes(key,[]);
+  quoteBusy=true; renderAutoStatus();
+  return loadCours().then(function(q){
+    var done=[];
+    ids.forEach(function(id){
+      var l=pfLine(id), c=l&&q[coursCode(l)]; if(!c) return;
+      // un cours noté à la main plus récemment n'est pas remplacé par un cours plus ancien
+      if(!l.pxd||c.d>=l.pxd||l.pxd>todayISO()){l.px=c.eur;l.pxd=c.d}
+      l.pxe=""; done.push(id);
+    });
+    return done;
+  },function(){return null}).then(function(done){
+    quoteBusy=false;
+    if(done&&done.length){state.pf.auto=Date.now();recordSnap();save();refresh()}
+    return fetchKeyQuotes(key,done||[]).then(function(r){
+      var n=done?done.length:0, miss=ids.filter(function(id){return !done||done.indexOf(id)<0});
+      if(r&&!r.none&&!r.offline) return {ok:r.ok+n,fail:r.fail};
+      renderAutoStatus();
+      if(!done) return {ok:0,fail:[],offline:true};
+      return {ok:n,fail:miss.map(function(id){var l=pfLine(id);return l?l.n:""})};
+    });
+  });
+}
+/* Twelve Data, avec la clé de l'utilisateur, pour ce qui n'est pas dans le fichier de cours */
+function fetchKeyQuotes(key,skip){
+  if(!key) return Promise.resolve(null);
   var h=holdings();
-  var todo=state.pf.lines.filter(function(l){return h[l.id].q>0&&l.tk})
+  var todo=state.pf.lines.filter(function(l){return h[l.id].q>0&&l.tk&&skip.indexOf(l.id)<0})
     .sort(function(a,b){return (a.pxd||"")<(b.pxd||"")?-1:1}).slice(0,8)
     .map(function(l){return {id:l.id,n:l.n,tk:l.tk,mic:l.mic}});
   if(!todo.length) return Promise.resolve({ok:0,fail:[],none:true});
@@ -481,9 +520,17 @@ function quoteSummary(r){
 }
 function renderAutoStatus(){
   var p=$("bxAuto"); p.textContent="";
+  var hh=holdings(), held=state.pf.lines.filter(function(l){return hh[l.id].q>0}), linked=held.filter(coursCode);
+  if(!apiKey()&&held.length&&linked.length){
+    var rest=held.length-linked.length;
+    p.textContent=quoteBusy?"Mise à jour des cours…":(state.pf.auto?"Cours mis à jour "+ago(state.pf.auto)+".":"Cours automatiques activés.")
+      +(rest?" "+rest+(rest>1?" lignes ne sont pas reliées":" ligne n'est pas reliée")+(rest>1?" : touche-les pour choisir leur cours.":" : touche-la pour choisir son cours."):"");
+    return;
+  }
+  if(!apiKey()&&held.length){p.textContent="Touche une position pour la relier à un cours automatique.";return}
   if(!apiKey()){
-    p.appendChild(document.createTextNode("Cours automatiques désactivés. "));
-    var a=el("button","link","Les activer"); a.type="button"; a.style.display="inline"; a.style.margin="0"; a.style.minHeight="0";
+    p.appendChild(document.createTextNode("Cours automatiques : choisis un ETF du choix rapide, ou "));
+    var a=el("button","link","ajoute une clé"); a.type="button"; a.style.display="inline"; a.style.margin="0"; a.style.minHeight="0";
     a.addEventListener("click",function(){show("reglages");setTimeout(function(){$("apiKey").scrollIntoView({block:"center"});$("apiKey").focus()},60)});
     p.appendChild(a); return;
   }

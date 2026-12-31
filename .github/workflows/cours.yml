@@ -1,0 +1,35 @@
+name: Cours de bourse
+# Récupère les cours d'une liste d'ETF et d'actions, et les dépose dans la branche « cours »
+# (un seul fichier, cours.json). L'appli lit ce fichier. Aucune donnée personnelle ici.
+on:
+  schedule:
+    - cron: "17 7-21 * * 1-5"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/cours.yml", ".github/cours.mjs"]
+permissions:
+  contents: write
+concurrency:
+  group: cours
+jobs:
+  cours:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node .github/cours.mjs out/cours.json
+      - name: Publier dans la branche cours
+        run: |
+          cd out
+          git init -q -b cours
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cours.json
+          git commit -q -m "Cours du $(date -u +%FT%H:%MZ)"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" cours
+        env:
+          TOKEN: ${{ github.token }}
