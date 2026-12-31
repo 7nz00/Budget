@@ -42,3 +42,30 @@ function catalogPicker(onPick){
   });
   var info=el("p","hint num"), box=el("div",""); info.style.margin="6px 0 0"; box.appendChild(w); box.appendChild(info); return box;
 }
+
+/* Code à coller dans le widget de l'iPhone (100 caractères au plus) :
+   A: Livret A · P: espèces du PEA · C: espèces du compte-titres · CODE:parts@prix de revient · Z:valeur@coût des lignes sans cours */
+function widgetCode(){
+  var h=holdings(), n=function(v,d){return String(+(+v).toFixed(d))}, z=[0,0], L=[], by={};
+  state.pf.lines.forEach(function(l){
+    var x=h[l.id], k=coursCode(l); if(!(x.q>0)) return;
+    if(!k){z[0]+=x.val;z[1]+=x.cost;return}
+    if(!by[k]){by[k]={k:k,q:0,cost:0,val:0};L.push(by[k])}
+    by[k].q+=x.q; by[k].cost+=x.cost; by[k].val+=x.val;
+  });
+  L.sort(function(a,b){return b.val-a.val});
+  function make(){
+    var p=["A:"+n(state.livret,0),"P:"+n(peaTotal()-sumVal("pea",h),0),"C:"+n(ctoTotal()-sumVal("cto",h),0)].filter(function(s){return !/:-?0$/.test(s)});
+    L.forEach(function(x){p.push(x.k+":"+n(x.q,3)+"@"+n(x.cost/x.q,2))});
+    if(z[0]>0) p.push("Z:"+n(z[0],0)+"@"+n(z[1],0));
+    return p.join(" ");
+  }
+  var s=make(); while(s.length>100&&L.length){var o=L.pop();z[0]+=o.val;z[1]+=o.cost;s=make()}
+  return s;
+}
+function sumVal(c,h){return state.pf.lines.reduce(function(s,l){return s+(l.c===c?h[l.id].val:0)},0)}
+$("wgCopy").addEventListener("click",function(){
+  var s=widgetCode(), m=$("wgMsg"); if(!s){m.textContent="Ajoute d'abord un solde ou une position.";return}
+  var show2=function(){$("wgCode").textContent=s;$("wgCode").hidden=false};
+  navigator.clipboard.writeText(s).then(function(){m.textContent="Code copié. Colle-le dans le widget.";show2()},function(){m.textContent="Copie ce code :";show2()});
+});

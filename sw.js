@@ -1,5 +1,5 @@
 // Changer ce numéro à chaque mise en ligne : c'est lui qui déclenche la mise à jour sur l'iPhone.
-const CACHE = "budget3c-v25";
+const CACHE = "budget3c-v26";
 const FILES = ["./", "index.html", "styles.css", "mono.css", "pro.css", "native.css", "core.js", "charts.js", "views.js", "cours.js", "bourse.js", "plus.js", "app.js", "pro.js", "native.js",
   "fonts/plex-400.woff2", "fonts/plex-500.woff2", "fonts/plex-600.woff2", "manifest.webmanifest",
   "icons/logo-192.png", "icons/logo-512.png", "icons/logo-180.png"];
