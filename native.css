@@ -1,0 +1,44 @@
+/* ===================== comportement d'appli (toutes les versions) =====================
+   Pas de zoom, pas de sélection de texte, défilement et feuilles comme dans une appli iPhone. */
+html{overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body,main,.view,.card,.px,.tabs,#sheet,.panel,button,select,input,label,a{touch-action:pan-x pan-y}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior-x:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+a,img,svg{-webkit-user-drag:none}
+/* gestes propres à la jauge et aux courbes */
+.gauge,.dot{touch-action:none}
+.scrub,.px-plot{touch-action:pan-y}
+/* sous 16 px, l'iPhone zoome quand on touche un champ */
+textarea,.row select,.qrow select,.cashrow input{font-size:16px!important}
+select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5l5 5 5-5' fill='none' stroke='%238a94a8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;padding-right:36px!important;text-overflow:ellipsis}
+
+/* bande de l'heure : le contenu passe dessous sans gêner la lecture */
+body::before{content:"";position:fixed;z-index:6;top:0;left:0;right:0;height:env(safe-area-inset-top);background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);pointer-events:none}
+
+/* changement d'écran immédiat */
+.view > *{animation-delay:0s!important}
+.view > .card,.view > .banner{animation-duration:.22s}
+
+/* retour visuel au toucher */
+button,.file-btn{transition:opacity .12s,transform .12s,background-color .12s}
+button:active:not(.dot):not(:disabled),.file-btn:active{opacity:.6}
+.px-row:active{opacity:1!important;background:var(--chip)}
+.px-row:active::after{content:""}
+@media (hover:none){.dot:active{cursor:auto}}
+
+/* feuille du bas : fond bloqué, glisser vers le bas pour fermer */
+html.sheet-on,html.sheet-on body{overflow:hidden}
+#sheet{overscroll-behavior:contain;touch-action:none}
+.panel{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;will-change:transform}
+#sheet.fade{animation:sheetBg .22s ease both}
+#sheet.out{animation:sheetBg .2s ease reverse both;pointer-events:none}
+#sheet.out .panel{animation:none;transform:translateY(100%)!important;transition:transform .2s cubic-bezier(.4,0,1,1)}
+@keyframes sheetBg{from{background-color:rgba(0,0,0,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+.panel{animation-duration:.32s}
+
+/* clavier ouvert : la barre d'onglets et le message ne remontent pas au milieu de l'écran */
+html.kb .tabs,html.kb #toast{visibility:hidden}
+
+.ask{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.panel,#sheet.fade,#sheet.out{animation:none!important}#sheet.out .panel{transition:none}}

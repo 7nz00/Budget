@@ -320,6 +320,12 @@ $("expCopy").addEventListener("click",function(){
 });
 $("expFile").addEventListener("click",function(){
   try{
+    // sur iPhone : menu de partage (Enregistrer dans Fichiers, AirDrop…)
+    var file=null; try{file=new File([exportText()],"budget-"+todayISO()+".json",{type:"application/json"})}catch(e2){}
+    if(file&&matchMedia("(pointer: coarse)").matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file]}).then(function(){backMsg(true,"Sauvegarde partagée.")},function(e3){if(e3&&e3.name!=="AbortError")backMsg(false,"Partage impossible. Utilise « Copier ».")});
+      return;
+    }
     var blob=new Blob([exportText()],{type:"application/json"}), url=URL.createObjectURL(blob);
     var a=document.createElement("a"); a.href=url; a.download="budget-"+todayISO()+".json"; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){URL.revokeObjectURL(url)},2000);
@@ -336,13 +342,15 @@ $("impFile").addEventListener("change",function(){
 $("impGo").addEventListener("click",function(){
   var ns;
   try{var p=JSON.parse($("impBox").value); ns=sanitize((p&&p.data)||p)}catch(e){backMsg(false,"Ces données sont illisibles ou incomplètes.");return}
-  if(!confirm("Remplacer toutes tes données actuelles par celles-ci ?")) return;
-  ns.mig=false; state=ns; renderAll(); $("impBox").value=""; backMsg(true,"Données importées.");
+  askConfirm("Restaurer cette sauvegarde ?","Elle remplace toutes les données actuelles de l'appli.","Restaurer",false,function(){
+    ns.mig=false; state=ns; renderAll(); save(); $("impBox").value=""; backMsg(true,"Données importées.");
+  });
 });
 $("wipe").addEventListener("click",function(){
-  if(!confirm("Tout effacer ? Cette action est définitive. Pense à exporter avant.")) return;
-  try{localStorage.removeItem(KEY)}catch(e){}
-  state=sanitize(makeDefault()); renderAll(); backMsg(true,"Données remises à zéro.");
+  askConfirm("Tout effacer ?","Cette action est définitive. Pense à exporter une sauvegarde avant.","Tout effacer",true,function(){
+    try{localStorage.removeItem(KEY)}catch(e){}
+    state=sanitize(makeDefault()); renderAll(); backMsg(true,"Données remises à zéro.");
+  });
 });
 $("migrateGo").addEventListener("click",function(){
   try{
