@@ -238,5 +238,6 @@
   $("goGoals").addEventListener("click",function(){if(on)sub.epargne("goals")});
   Object.keys(VIEWS).forEach(function(k){if(!$(VIEWS[k]).hidden)view=k});
   var want=location.hash.slice(1);
+  if($("splash")){plot.classList.add("draw");setTimeout(function(){plot.classList.remove("draw")},3200)}
   layout(); if(on){mark(); if(want==="budget")show("budget")}
 })();

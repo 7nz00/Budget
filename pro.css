@@ -34,7 +34,7 @@
 :root[data-design="pro"] *{text-shadow:none!important}
 :root[data-design="pro"] .up{color:var(--up)}
 :root[data-design="pro"] .down{color:var(--down)}
-:root[data-design="pro"] .confetti,:root[data-design="pro"] #splash svg{display:none}
+:root[data-design="pro"] .confetti,:root[data-design="pro"] #splash > svg,:root[data-design="pro"] #splash > b{display:none}
 :root[data-design="pro"] #splash{background:var(--bg)}
 :root[data-design="pro"] .px-off{display:none!important}
 :root[data-design="pro"] main{gap:12px}
@@ -252,3 +252,30 @@
 :root[data-design="pro"][data-theme="light"] .view > .card.hero{box-shadow:none}
 :root[data-design="pro"] .opr .v{display:block;justify-self:end;text-align:right}
 :root[data-design="pro"][data-theme="light"] .grab{background:rgba(24,38,74,.2)}
+
+/* ---------- écran de lancement : les barres du logo montent, le nom se dévoile, puis la courbe se trace ---------- */
+.px-splash{display:none}
+:root[data-design="pro"] .px-splash{display:grid;justify-items:center;gap:20px;animation:pxUp .4s cubic-bezier(.4,0,1,1) 1.55s both}
+:root[data-design="pro"] #splash{background:radial-gradient(120% 420px at 50% -80px,var(--glow),transparent 75%) no-repeat var(--bg);animation:splashOut .4s ease 1.6s forwards}
+:root[data-design="pro"] #splash .px-splash svg{width:84px;height:84px;filter:none}
+:root[data-design="pro"] #splash .px-splash rect{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);animation:pxRise .62s cubic-bezier(.16,1,.3,1) forwards}
+:root[data-design="pro"] #splash .px-splash .b1{fill:#4d8dff;animation-delay:.1s}
+:root[data-design="pro"] #splash .px-splash .b2{fill:#9cc0ff;animation-delay:.22s}
+:root[data-design="pro"] #splash .px-splash .b3{fill:#fff;animation-delay:.34s}
+:root[data-design="pro"][data-theme="light"] #splash .px-splash .b1{fill:#8fb4ff}
+:root[data-design="pro"][data-theme="light"] #splash .px-splash .b2{fill:#1f5fe0}
+:root[data-design="pro"][data-theme="light"] #splash .px-splash .b3{fill:#101728}
+:root[data-design="pro"] .px-splash span{display:block;overflow:hidden;line-height:1.35}
+:root[data-design="pro"] .px-splash em{display:block;font-style:normal;font-size:22px;font-weight:600;letter-spacing:-.01em;color:var(--ink);transform:translateY(105%);animation:pxName .55s cubic-bezier(.16,1,.3,1) .62s forwards}
+@keyframes pxRise{to{transform:scaleY(1)}}
+@keyframes pxName{to{transform:none}}
+@keyframes pxUp{to{transform:translateY(-14px)}}
+.px-plot.draw svg{animation:pxDraw 1s cubic-bezier(.45,0,.2,1) 1.65s both}
+.px-plot.draw .px-pt{animation:pxPt .3s ease 2.5s both}
+@keyframes pxDraw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes pxPt{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  :root[data-design="pro"] #splash{animation-duration:.01s;animation-delay:.5s}
+  :root[data-design="pro"] .px-splash,.px-plot.draw svg,.px-plot.draw .px-pt{animation:none}
+  :root[data-design="pro"] #splash .px-splash rect,:root[data-design="pro"] .px-splash em{animation:none;transform:none}
+}
