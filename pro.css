@@ -84,3 +84,25 @@
 :root[data-design="pro"] .tabs button{font-weight:500}
 :root[data-design="pro"] .tabs button svg{stroke-width:1.5;width:22px;height:22px}
 :root[data-design="pro"] .panel{background:rgba(20,23,29,.92);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
+
+/* ===== relief et couleur : fond profond lumineux, accent or, comptes francs ===== */
+:root[data-design="pro"],:root[data-design="pro"][data-accent]{
+  --surface:rgba(255,255,255,.07);--ink:#fff;--muted:#a3adbf;--line:rgba(255,255,255,.13);
+  --accent:#f0c374;--accent-soft:rgba(240,195,116,.16);--on-accent:#1b1204;
+  --livret:#4d9fff;--pea:#1fdcb0;--cto:#a779ff;--depenses:#ffab45;--good:#2ee59d;--up:#2ee59d;--down:#ff5c6c;--out:#ff5c6c;--danger:#ff5c6c;--warn:#ffb648;
+}
+:root[data-design="pro"] body{background-image:radial-gradient(85% 45% at 0% 0%,rgba(46,99,255,.55),transparent 68%),radial-gradient(70% 38% at 105% 22%,rgba(0,196,168,.36),transparent 70%),radial-gradient(75% 40% at 90% 85%,rgba(140,72,255,.40),transparent 70%),radial-gradient(60% 35% at 0% 70%,rgba(240,170,80,.18),transparent 70%)}
+:root[data-design="pro"] .card,:root[data-design="pro"] .hero,:root[data-design="pro"] .banner{background:linear-gradient(165deg,rgba(255,255,255,.11),rgba(255,255,255,.035) 60%);border-color:var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 14px 36px rgba(0,0,0,.35)}
+:root[data-design="pro"] .savhero{background:linear-gradient(155deg,rgba(77,159,255,.26),rgba(167,121,255,.14) 55%,rgba(255,255,255,.04));border-color:rgba(255,255,255,.2)}
+:root[data-design="pro"] .patri b,:root[data-design="pro"] .savhero .patri b{font-weight:400;color:#fff}
+:root[data-design="pro"] .card h2,:root[data-design="pro"] .savhero .label{color:#c3ccdc}
+:root[data-design="pro"] .sav-btn{background:linear-gradient(135deg,#f8d99b,#e5ad55);color:#1b1204;box-shadow:0 8px 22px rgba(229,173,85,.28)}
+:root[data-design="pro"] .sav-btn.ghost,:root[data-design="pro"] .sav-btn.danger{background:var(--chip);box-shadow:none;color:var(--ink)}
+:root[data-design="pro"] .sav-btn.danger{color:var(--danger)}
+:root[data-design="pro"] .sav-btn:disabled{background:var(--chip);box-shadow:none;color:var(--muted)}
+:root[data-design="pro"] .line.l .v,:root[data-design="pro"] .savhero #hL{color:var(--livret)}
+:root[data-design="pro"] .line.p2 .v,:root[data-design="pro"] .savhero #hP{color:var(--pea)}
+:root[data-design="pro"] .line.c3 .v,:root[data-design="pro"] .savhero #hC{color:var(--cto)}
+:root[data-design="pro"] .bar{height:10px;top:18px;border-radius:5px}
+:root[data-design="pro"] .tabs button[aria-current="page"]{color:var(--accent)}
+:root[data-design="pro"] .spark .chart path{stroke-width:3}

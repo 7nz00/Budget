@@ -14,7 +14,7 @@ var ACCTS=["livret","pea","cto"];
 var DESIGNS=[
   {id:"verre",n:"Verre",d:"Couleurs, transparence et reflets",bg:"linear-gradient(150deg,#3b3f9e,#0f6f6a 55%,#0b1020)",fg:"#eef2ff",ac:"#5eead4"},
   {id:"mono",n:"Minimal",d:"Noir et blanc, épuré, chiffres en avant",bg:"#000",fg:"#fff",ac:"#30d158"},
-  {id:"pro",n:"Pro",d:"Vue patrimoine en verre sombre",bg:"linear-gradient(150deg,#27324a,#0c1014)",fg:"#eceef1",ac:"#8ea4c8"}
+  {id:"pro",n:"Pro",d:"Vue patrimoine en verre sombre",bg:"linear-gradient(150deg,#2b55c8,#0c1020 55%,#4a2a8a)",fg:"#fff",ac:"#f0c374"}
 ];
 function designIds(){return DESIGNS.map(function(x){return x.id})}
 // Fiscalité 2026 : prélèvements sociaux 18,6 % (PS ci-dessus) + impôt 12,8 % = flat tax 31,4 %.
