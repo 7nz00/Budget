@@ -19,9 +19,16 @@ function marketSim(bal,a,n,off,pct){
   for(i=1;i<=n;i++){if(i+off>0)bal*=1+r; bal+=a; v.push(bal)}
   return v;
 }
-function wealthFuture(box){
+/* Une ligne « Dans 10 ans » qui se déplie sur la courbe. */
+function wealthFuture(sec){
   var years=10, S=null, W=400, H=170;
-  var when=el("p","sx-when"), val=el("p","sx-val num"), det=el("p","sx-det num"), plot=el("div","sx-plot fu"), ax=el("div","sx-ax num"), end=el("span");
+  var head=el("button","fu-h"), ht=el("span"), when=el("b"), hint=el("small","","Estimation à ce rythme"), val=el("strong","num"), chev=el("i");
+  head.type="button"; head.setAttribute("aria-expanded","false"); ht.appendChild(when); ht.appendChild(hint);
+  chev.innerHTML='<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7l4.5 4.5L13.5 7"/></svg>';
+  [ht,val,chev].forEach(function(x){head.appendChild(x)});
+  var box=el("div","fu-b"); box.id="fuBody"; box.hidden=true; head.setAttribute("aria-controls","fuBody"); sec.appendChild(head); sec.appendChild(box);
+  head.addEventListener("click",function(){var o=box.hidden;box.hidden=!o;head.setAttribute("aria-expanded",o?"true":"false");haptic()});
+  var det=el("p","sx-det num"), plot=el("div","sx-plot fu"), ax=el("div","sx-ax num"), end=el("span");
   ax.appendChild(el("span","","Aujourd'hui")); ax.appendChild(end);
   var yr=el("div","px-sub sx-pre"); yr.setAttribute("role","group"); yr.setAttribute("aria-label","Durée");
   [1,5,10,20,30].forEach(function(y){var b=el("button","num",y+(y>1?" ans":" an"));b.type="button";b.dataset.v=y;b.addEventListener("click",function(){years=y;haptic();draw()});yr.appendChild(b)});
@@ -32,11 +39,11 @@ function wealthFuture(box){
   var rl=el("p","fu-l","Si les actions rapportent par an"), rt=el("div","px-sub"); rt.setAttribute("role","group"); rt.setAttribute("aria-label","Rendement des actions par an");
   [0,3,5,7].forEach(function(p){var b=el("button","num",p+" %");b.type="button";b.dataset.v=p;b.addEventListener("click",function(){state.fut=p;save();haptic();draw()});rt.appendChild(b)});
   var note=el("p","hint sx-note num");
-  [when,val,det,plot,ax,yr,leg,rl,rt,note].forEach(function(x){box.appendChild(x)});
+  [det,plot,ax,yr,leg,rl,rt,note].forEach(function(x){box.appendChild(x)});
   function press(g,v){g.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",+b.dataset.v===v?"true":"false")})}
   function pick(i){
     var n=S.t.length-1, g=S.t[i]-S.t[0]-S.put[i];
-    when.textContent=i?"Fin "+monthLong(mAdd(monthKey(),i+S.off)).toLowerCase():"Aujourd'hui";
+    when.textContent=i===n?"Dans "+years+(years>1?" ans":" an"):i?"Fin "+monthLong(mAdd(monthKey(),i+S.off)).toLowerCase():"Aujourd'hui";
     val.textContent=eur0(S.t[i]);
     det.textContent=i?"Dont "+eur0(S.put[i])+" versés et "+eur0(Math.max(0,g))+" de gains":"Ton patrimoine actuel";
     [S.l[i],S.p[i],S.c[i]].forEach(function(x,k){vals[k].textContent=eur0(x)});
@@ -54,8 +61,8 @@ function wealthFuture(box){
     var has=function(s){return s[n]>0};
     plot.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+(has(S.l)?area(l1,z,"var(--livret)"):"")+(has(S.p)?area(l2,l1,"var(--pea)"):"")+(has(S.c)?area(l3,l2,"var(--cto)"):"")+'</svg><i class="px-ln" hidden></i><i class="px-pt"></i>';
     end.textContent=monthLong(mAdd(monthKey(),n+off)); press(yr,years); press(rt,state.fut);
-    note.textContent=(state.h3>0?"Avec ta jauge actuelle : "+eur0(state.h1)+" sur le Livret A, "+eur0(a)+" sur le PEA et "+eur0(b)+" sur le compte-titres chaque mois. ":"Sans nouveau versement : règle la jauge dans Budget pour en ajouter. ")
-      +"Livret A à "+fmt.format(state.rate)+" %."+(L.full?" Son plafond de "+eur0(state.cap)+" est atteint en "+monthLong(mAdd(monthKey(),L.full+off)).toLowerCase()+", le surplus n'est plus compté.":"")+" C'est une estimation avant impôts : la bourse peut aussi baisser.";
+    note.textContent=(state.h3>0?"Estimation avec ta jauge actuelle, avant impôts.":"Estimation sans nouveau versement, avant impôts : règle la jauge dans Budget pour en ajouter.")
+      +(L.full?" Le Livret A atteint son plafond de "+eur0(state.cap)+" en "+monthLong(mAdd(monthKey(),L.full+off)).toLowerCase()+", le surplus n'est plus compté.":"")+" La bourse peut aussi baisser.";
     pick(n);
   }
   var on=false;

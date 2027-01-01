@@ -99,7 +99,17 @@ html[data-theme="light"] .sx-goal small.late{color:#8a5a00}
 @media (prefers-reduced-motion:reduce){.tr-hole{transition:none}}
 
 /* patrimoine dans le futur (version complète) */
-.sx-plot.fu{height:170px}
+.px-fut{padding-bottom:0}
+.fu-h{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;border:0;background:transparent;color:var(--ink);padding:0;text-align:left}
+.fu-h span{flex:1;min-width:0}
+.fu-h b{display:block;font-size:15px;font-weight:500}
+.fu-h small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.fu-h strong{font-size:16px;font-weight:600}
+.fu-h i{flex:none;width:18px;height:18px;color:var(--muted);transition:transform .2s}
+.fu-h i svg{display:block}
+.fu-h[aria-expanded="true"] i{transform:rotate(180deg)}
+.fu-b .sx-det{margin:0;font-size:13px}
+.sx-plot.fu{height:130px}
 .fu-leg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 0}
 .fu-leg span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap}
 .fu-leg i{flex:none;width:8px;height:8px;border-radius:2px}

@@ -212,7 +212,7 @@
       {t:".px-gear:last-child",h:"Les réglages",p:"Ton prénom, le thème, la sauvegarde, et ce tuto si tu veux le revoir."}
     ]:[
       {t:".tabs [data-view=home]",h:"Ton patrimoine",p:"Tout ton argent sur un écran : Livret A, PEA et compte-titres."},
-      {t:".px-fut .sx-plot",h:"Ton patrimoine dans le futur",p:"Choisis une durée et un rendement, puis glisse ton doigt sur la courbe."},
+      {t:".px-fut",h:"Ton patrimoine dans le futur",p:"Touche cette ligne pour ouvrir la courbe, puis choisis une durée et un rendement."},
       {t:".tabs [data-view=bourse]",h:"Tes placements",p:"Tes actions et tes ETF. Les cours se mettent à jour tout seuls quand la bourse est ouverte."},
       {t:".tabs [data-view=budget]",h:"Ton budget",p:"Ton salaire, tes charges, et la jauge pour répartir le reste."},
       {t:".tabs [data-view=fixes]",h:"Tes charges",p:"Ce que tu paies tous les mois, déduit de ton salaire."},
