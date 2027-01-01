@@ -92,7 +92,7 @@ function daysLeft(){var P=curP();return Math.max(1,dDiff(todayISO(),pEnd(P))+1)}
 
 /* ===== données ===== */
 function makeDefault(){
-  return {theme:"auto",design:"pro",accent:"green",rate:1.5,mig:false,cats:DEF_FCATS.slice(),vcats:DEF_VCATS.slice(),
+  return {theme:"auto",design:"pro",accent:"green",rate:1.7,mig:false,cats:DEF_FCATS.slice(),vcats:DEF_VCATS.slice(),
     livret:0,pea:0,cto:0,ops:[],goals:[],extras:[],spends:[],
     quick:[{n:"Repas du midi",a:8,c:"Restau"},{n:"Café",a:3,c:"Restau"},{n:"Plaisir",a:15,c:"Loisirs"}],
     salary:0,pays:[],rows:[],h1:0,h2:0,h3:0,pf:{lines:[],tx:[],snaps:[],peaOpen:""}};
@@ -130,6 +130,7 @@ function sanitize(s){
     return {n:txt(q&&q.n,30),a:num(q&&q.a),c:vcats.indexOf(q&&q.c)>-1?q.c:vlast};
   }).filter(function(q){return q.n&&q.a>0}).slice(0,12);
   var rate=s.rate===undefined?1.5:Math.min(20,num(s.rate));
+  if(s.mode==="simple"&&s.tour===undefined&&rate===1.5)rate=1.7; // ancien taux par défaut
   var pf0=s.pf&&typeof s.pf==="object"?s.pf:{};
   var lines=(Array.isArray(pf0.lines)?pf0.lines:[]).map(function(l){
     if(!l||!txt(l.n,40)) return null;
@@ -147,6 +148,7 @@ function sanitize(s){
   return {
     theme:s.theme==="dark"||s.theme==="light"?s.theme:"auto",
     name:txt(s.name,20), mode:s.mode==="simple"||s.mode==="full"?s.mode:"", sv:s.sv==null?null:num(s.sv),
+    tour:!!s.tour, cap:num(s.cap)||22950, fut:[0,3,5,7].indexOf(s.fut)>-1?s.fut:5, sm:RE_M.test(s.sm)?s.sm:"",
     design:s.mode==="simple"?"pro":designIds().indexOf(s.design)>-1?s.design:"verre",
     accent:ACCENTS.indexOf(s.accent)>-1?s.accent:"green",
     rate:rate, mig:!!s.mig, onb:!!s.onb,

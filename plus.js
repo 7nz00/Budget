@@ -281,7 +281,7 @@ function onboard(step,v){
       if(v.sal)state.salary=v.sal;
       if(v.l)state.livret=v.l; if(v.p)state.pea=v.p; if(v.c)state.cto=v.c;
       if(v.t)state.goals.push({id:uid(),n:v.n||"",c:v.gc||"total",t:v.t,by:""});
-      closeSheet(); renderAll(); show("home");
+      closeSheet(); renderAll(); show("home"); setTimeout(maybeTour,1500);
       if(v.sal||v.l||v.p||v.c||v.t){celebrate();showToast("C'est parti ! Règle maintenant ton plan du mois.",null)}
     }
     go.addEventListener("click",function(){
@@ -290,7 +290,7 @@ function onboard(step,v){
       if(step<3)onboard(step+1,v);else finish();
     });
     skip.addEventListener("click",function(){
-      if(step===1){state.onb=true;save();closeSheet();return}
+      if(step===1){state.onb=true;save();closeSheet();setTimeout(maybeTour,400);return}
       if(step===3){v.t=0;finish();return}
       onboard(step+1,v);
     });

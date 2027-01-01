@@ -50,3 +50,59 @@ html[data-theme="light"] .wc-logo .b1{fill:#8fb4ff}html[data-theme="light"] .wc-
 .wc-opt{display:grid;gap:3px;text-align:left;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .wc-opt b{font-size:17px;font-weight:600}
 .wc-opt span{font-size:14px;color:var(--muted)}
+
+/* Livret A, objectifs, futur */
+#vSimple .sav-btn:disabled{opacity:.55}
+#sxLiv .sav-btn{width:100%;margin-top:6px}
+.sx-row.first{border-top:0}
+.sx-row.first > div:first-child{flex:1;min-width:0}
+.sx-row.first > div.sx-in{flex:none}
+.sx-head{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:-10px 0 0}
+#vSimple .sx-head h2{margin:0}
+.sx-empty{margin:4px 0 2px;font-size:15px;line-height:1.45;color:var(--muted)}
+.sx-goal{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);padding:14px 0}
+.sx-goal:first-child{border-top:0;padding-top:8px}
+.sx-gh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.sx-gh b{font-size:16px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sx-gh span{flex:none;font-size:14px;color:var(--muted)}
+.sx-gb{height:6px;border-radius:3px;background:var(--track);overflow:hidden;margin:10px 0 8px}
+.sx-gb i{display:block;height:100%;border-radius:3px;background:var(--livret)}
+.sx-goal.ok .sx-gb i{background:var(--good)}
+.sx-goal small{display:block;font-size:13px;line-height:1.4;color:var(--muted)}
+.sx-goal.ok small{color:var(--good)}
+.sx-goal small.late{color:var(--warn,#e0a03a)}
+html[data-theme="light"] .sx-goal small.late{color:#8a5a00}
+.sx-ord{margin:2px 0 0}
+.sx-when{margin:0;font-size:14px;color:var(--muted)}
+.sx-val{margin:2px 0 0;font-size:34px;font-weight:600;letter-spacing:-.025em;line-height:1.2}
+.sx-det{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.sx-plot{position:relative;height:150px;margin:14px 0 0;touch-action:pan-y;cursor:crosshair}
+.sx-plot svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.sx-mk{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--bg);border:2px solid var(--livret);pointer-events:none}
+.sx-lb{position:absolute;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:500;color:var(--ink);pointer-events:none}
+.sx-ax{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:8px 0 12px}
+.sx-note{margin:12px 0 0}
+.sx-rate{padding-left:0!important}
+#sxFut.none > :not(h2):not(.sx-when){display:none}
+
+/* tuto */
+#tour{position:fixed;inset:0;z-index:40;touch-action:none}
+.tr-hole{position:absolute;border-radius:18px;box-shadow:0 0 0 2px var(--accent),0 0 0 200vmax rgba(2,5,12,.74);transition:top .22s,left .22s,width .22s,height .22s}
+.tr-box{position:absolute;left:16px;right:16px;max-width:420px;margin:0 auto;padding:18px;border-radius:16px;background:#fff;color:#101728;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.tr-box h3{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
+.tr-box p{margin:6px 0 14px;font-size:15px;line-height:1.45;color:#45506a}
+.tr-foot{display:flex;align-items:center;gap:6px}
+.tr-foot span{flex:1;font-size:13px;color:#5d6880}
+.tr-foot button{min-height:44px;border:0;border-radius:10px;font-size:15px;font-weight:600;padding:0 16px}
+.tr-skip{background:transparent;color:#45506a}
+.tr-next{background:#101728;color:#fff}
+@media (prefers-reduced-motion:reduce){.tr-hole{transition:none}}
+
+/* patrimoine dans le futur (version complète) */
+.sx-plot.fu{height:170px}
+.fu-leg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 0}
+.fu-leg span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap}
+.fu-leg i{flex:none;width:8px;height:8px;border-radius:2px}
+.fu-leg b{display:block;margin-top:3px;font-size:16px;font-weight:600}
+.fu-l{margin:18px 0 8px;font-size:14px;color:var(--muted)}
+.px-fut .sx-note{padding-bottom:16px}

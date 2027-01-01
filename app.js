@@ -343,7 +343,7 @@ $("impGo").addEventListener("click",function(){
   var ns;
   try{var p=JSON.parse($("impBox").value); ns=sanitize((p&&p.data)||p)}catch(e){backMsg(false,"Ces données sont illisibles ou incomplètes.");return}
   askConfirm("Restaurer cette sauvegarde ?","Elle remplace toutes les données actuelles de l'appli.","Restaurer",false,function(){
-    ns.mig=false; if(!ns.name)ns.name=state.name; if(!ns.mode)ns.mode=state.mode;
+    ns.mig=false; if(!ns.name)ns.name=state.name; if(!ns.mode)ns.mode=state.mode; ns.tour=ns.tour||state.tour;
     state=ns; renderAll(); save(); if(state.mode==="simple")show("reglages"); $("impBox").value=""; backMsg(true,"Données importées.");
   });
 });

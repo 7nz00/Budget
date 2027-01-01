@@ -35,6 +35,7 @@
     if(link){var b=el("button","px-link",link);b.type="button";b.addEventListener("click",fn);h.appendChild(b)}
     var c=el("div",""); s.appendChild(h); s.appendChild(c); px.appendChild(s); return {s:s,b:c};
   }
+  var sFut=section("Mon patrimoine dans le futur"); sFut.s.classList.add("px-fut"); var drawFut=wealthFuture(sFut.b);
   var sAcc=section("Comptes","Gérer",function(){show("epargne")});
   var sPos=section("Positions","Tout voir",function(){show("bourse")});
   var sGoal=section("Objectifs","Gérer",function(){sub.epargne("goals");show("epargne")});
@@ -123,6 +124,8 @@
      ["Épargne prévue",eur0(state.h3),"",inc?fmt0.format(state.h3/inc*100)+" % des revenus":"par mois"]].forEach(function(k){
       var c=el("div",""); c.appendChild(el("span","px-k",k[0])); c.appendChild(el("b","num "+k[2],k[1])); c.appendChild(el("small","num",k[3])); kpi.appendChild(c);
     });
+
+    sFut.s.hidden=!(total>0||state.h3>0); if(!sFut.s.hidden) drawFut();
 
     /* comptes : une barre de répartition puis un tableau */
     var A=[["Livret A",state.livret,"var(--livret)",null],["PEA",peaTotal(),"var(--pea)","pea"],["Compte-titres",ctoTotal(),"var(--cto)","cto"]];
