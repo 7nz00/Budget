@@ -343,18 +343,19 @@ $("impGo").addEventListener("click",function(){
   var ns;
   try{var p=JSON.parse($("impBox").value); ns=sanitize((p&&p.data)||p)}catch(e){backMsg(false,"Ces données sont illisibles ou incomplètes.");return}
   askConfirm("Restaurer cette sauvegarde ?","Elle remplace toutes les données actuelles de l'appli.","Restaurer",false,function(){
-    ns.mig=false; state=ns; renderAll(); save(); $("impBox").value=""; backMsg(true,"Données importées.");
+    ns.mig=false; if(!ns.name)ns.name=state.name; if(!ns.mode)ns.mode=state.mode;
+    state=ns; renderAll(); save(); if(state.mode==="simple")show("reglages"); $("impBox").value=""; backMsg(true,"Données importées.");
   });
 });
 $("wipe").addEventListener("click",function(){
   askConfirm("Tout effacer ?","Cette action est définitive. Pense à exporter une sauvegarde avant.","Tout effacer",true,function(){
     try{localStorage.removeItem(KEY)}catch(e){}
-    state=sanitize(makeDefault()); renderAll(); backMsg(true,"Données remises à zéro.");
+    state=sanitize(makeDefault()); renderAll(); show("home"); setTimeout(maybeOnboard,250);
   });
 });
 $("migrateGo").addEventListener("click",function(){
   try{
-    var ns=sanitize(JSON.parse(v1Raw)); ns.mig=false; ns.theme=state.theme; ns.accent=state.accent;
+    var ns=sanitize(JSON.parse(v1Raw)); ns.mig=false; ns.theme=state.theme; ns.accent=state.accent; ns.name=state.name; ns.mode=state.mode;
     state=ns; renderAll(); showToast("Données de la V1 reprises",null);
   }catch(e){showToast("Impossible de lire les données de la V1",null)}
 });
@@ -420,7 +421,7 @@ $("simInit").value=fmt.format(r2(peaTotal()));
 $("simMonth").value=fmt.format(Math.max(0,planPea())); $("simYears").value="10"; $("simRate").value=fmt.format(state.simRate);
 renderAll();
 show(location.hash.slice(1));
-setTimeout(maybeOnboard,$("splash")?2100:0);
+setTimeout(function(){maybeOnboard()},$("splash")?2100:0);
 setTimeout(function(){var s=$("splash");if(s)s.remove()},2300);
 if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
   navigator.serviceWorker.register("sw.js").catch(function(){});

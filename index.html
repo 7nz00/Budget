@@ -12,10 +12,11 @@
 <meta name="apple-mobile-web-app-title" content="Budget">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/logo-180.png">
-<title>Budget Verre</title>
+<title>Budget</title>
 <script>
 try{
-  var s=JSON.parse(localStorage.getItem("budget-mensuel-v2")||"{}"), r=document.documentElement;
+  var s=JSON.parse(localStorage.getItem("budget-mensuel-v2")||'{"design":"pro"}'), r=document.documentElement;
+  if(s.mode)r.dataset.mode=s.mode;
   var dark=s.theme==="dark"||(s.theme!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
   r.dataset.theme=dark?"dark":"light";
   if(s.accent)r.dataset.accent=s.accent;
@@ -26,6 +27,7 @@ try{
 <link rel="stylesheet" href="mono.css">
 <link rel="stylesheet" href="pro.css">
 <link rel="stylesheet" href="native.css">
+<link rel="stylesheet" href="simple.css">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -330,7 +332,7 @@ try{
     <div class="card">
       <h2>Données</h2>
       <button class="sav-btn danger" id="wipe" type="button" style="margin-top:0">Tout effacer</button>
-      <p class="about">Budget Verre · données stockées uniquement sur cet appareil</p>
+      <p class="about">Budget · données stockées uniquement sur cet appareil</p>
     </div>
   </div>
 </main>
@@ -354,6 +356,7 @@ try{
 <script src="plus.js"></script>
 <script src="app.js"></script>
 <script src="pro.js"></script>
+<script src="simple.js"></script>
 <script src="native.js"></script>
 </body>
 </html>

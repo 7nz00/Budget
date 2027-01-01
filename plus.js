@@ -247,7 +247,7 @@ function isBlank(){
 }
 function maybeOnboard(){if(!state.onb&&isBlank())onboard(1,{})}
 function onboard(step,v){
-  var titles=["Bienvenue","Ce que tu as déjà de côté","Ton premier objectif"];
+  var titles=["Ton salaire","Ce que tu as déjà de côté","Ton premier objectif"];
   openSheet(titles[step-1],function(body){
     var dots=el("div","ob-dots"); for(var i=1;i<=3;i++)dots.appendChild(el("i",i<=step?"on":"")); body.insertBefore(dots,body.firstChild);
     var err=el("p","err"); err.setAttribute("role","alert");

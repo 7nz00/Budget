@@ -1,0 +1,52 @@
+/* ===================== prénom + version simplifiée (data-mode="simple" sur <html>) ===================== */
+html[data-mode="simple"] .tabs,html[data-mode="simple"] .full-only{display:none!important}
+html[data-mode="simple"] main{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+:root[data-design="pro"][data-mode="simple"] header h1{font-size:24px;letter-spacing:-.015em}
+#meName{width:100%}
+
+.sx-hero{padding:10px 0 8px}
+.sx-cap{font-size:14px;color:var(--muted)}
+.sx-sal{display:flex;align-items:baseline;gap:8px;font-size:48px;font-weight:600;letter-spacing:-.03em;color:var(--ink);line-height:1.2}
+:root[data-design] .sx-sal input{font:inherit;letter-spacing:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:2px 0;min-width:1.6em;max-width:calc(100% - 1em);box-shadow:none}
+.sx-sal input:focus{outline:0;border-bottom-color:var(--accent)}
+.sx-sal span{color:var(--muted);font-weight:500}
+
+.sx-g{position:relative;height:56px;margin:0 14px 8px;touch-action:none;cursor:pointer}
+.sx-g.off{opacity:.4;pointer-events:none}
+.sx-bar{position:absolute;left:-14px;right:-14px;top:21px;height:14px;border-radius:7px;overflow:hidden;display:flex;padding-left:14px;background:linear-gradient(90deg,var(--livret) 50%,var(--depenses) 50%)}
+.sx-bar .a{background:var(--livret);height:100%}
+.sx-bar .b{flex:1;background:var(--depenses);height:100%}
+.sx-dot{position:absolute;top:12px;width:32px;height:32px;margin-left:-16px;border:0;border-radius:50%;padding:0;background:#fff;box-shadow:0 0 0 4px var(--ring,#111827),0 3px 10px rgba(0,0,0,.45);touch-action:none}
+.sx-g.on .sx-dot{transform:scale(1.1)}
+.sx-dot:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+html[data-theme="light"] .sx-dot{box-shadow:0 0 0 1px rgba(24,38,74,.16),0 2px 8px rgba(16,28,60,.35)}
+
+.sx-row{display:flex;align-items:center;gap:12px;min-height:68px;border-top:1px solid var(--line)}
+.sx-row > i{flex:none;width:10px;height:10px;border-radius:3px;background:var(--depenses)}
+.sx-row > i.a{background:var(--livret)}
+.sx-row > div:nth-child(2){flex:1;min-width:0}
+.sx-row b{display:block;font-size:16px;font-weight:500}
+.sx-row small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.sx-row strong{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.sx-in{display:flex;align-items:center;gap:6px;font-size:22px;font-weight:600}
+:root[data-design] .sx-in input{width:116px;min-height:44px;text-align:right;font-size:22px;font-weight:600;letter-spacing:-.01em;padding:4px 10px}
+.sx-pre{margin-top:8px}
+.px-sub.sx-pre button{min-height:42px;font-size:14px}
+.sx-sum{margin:4px 2px 0;text-align:center;font-size:15px;color:var(--muted)}
+
+/* bienvenue : plein écran, sous l'écran de lancement */
+html.wc-on,html.wc-on body{overflow:hidden}
+#welcome{position:fixed;inset:0;z-index:15;overflow-y:auto;background:radial-gradient(120% 420px at 50% -80px,var(--glow,transparent),transparent 75%) no-repeat var(--bg);color:var(--ink);transition:opacity .25s;padding:calc(env(safe-area-inset-top) + 12vh) 24px calc(env(safe-area-inset-bottom) + 24px)}
+#welcome.out{opacity:0;pointer-events:none}
+.wc-in{max-width:400px;margin:0 auto;display:grid;gap:12px}
+.wc-logo{width:56px;height:56px;margin:0 0 12px -8px}
+.wc-logo .b1{fill:#4d8dff}.wc-logo .b2{fill:#9cc0ff}.wc-logo .b3{fill:#fff}
+html[data-theme="light"] .wc-logo .b1{fill:#8fb4ff}html[data-theme="light"] .wc-logo .b2{fill:#1f5fe0}html[data-theme="light"] .wc-logo .b3{fill:#101728}
+#welcome h2{margin:0;font-size:32px;font-weight:600;letter-spacing:-.025em;line-height:1.2;overflow-wrap:anywhere}
+#welcome p{margin:0 0 8px;font-size:17px;line-height:1.4;color:var(--muted)}
+#welcome input{width:100%;min-height:54px;font-size:20px;font-weight:500;padding:10px 16px}
+#welcome .sav-btn{min-height:52px;margin:0;font-size:16px}
+#welcome .link{justify-self:center;min-height:44px}
+.wc-opt{display:grid;gap:3px;text-align:left;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.wc-opt b{font-size:17px;font-weight:600}
+.wc-opt span{font-size:14px;color:var(--muted)}

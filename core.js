@@ -92,7 +92,7 @@ function daysLeft(){var P=curP();return Math.max(1,dDiff(todayISO(),pEnd(P))+1)}
 
 /* ===== données ===== */
 function makeDefault(){
-  return {theme:"auto",accent:"green",rate:1.5,mig:false,cats:DEF_FCATS.slice(),vcats:DEF_VCATS.slice(),
+  return {theme:"auto",design:"pro",accent:"green",rate:1.5,mig:false,cats:DEF_FCATS.slice(),vcats:DEF_VCATS.slice(),
     livret:0,pea:0,cto:0,ops:[],goals:[],extras:[],spends:[],
     quick:[{n:"Repas du midi",a:8,c:"Restau"},{n:"Café",a:3,c:"Restau"},{n:"Plaisir",a:15,c:"Loisirs"}],
     salary:0,pays:[],rows:[],h1:0,h2:0,h3:0,pf:{lines:[],tx:[],snaps:[],peaOpen:""}};
@@ -146,7 +146,8 @@ function sanitize(s){
     .map(function(x){return {m:x.m,v:num(x.v),c:num(x.c)}}).slice(-120);
   return {
     theme:s.theme==="dark"||s.theme==="light"?s.theme:"auto",
-    design:designIds().indexOf(s.design)>-1?s.design:"verre",
+    name:txt(s.name,20), mode:s.mode==="simple"||s.mode==="full"?s.mode:"", sv:s.sv==null?null:num(s.sv),
+    design:s.mode==="simple"?"pro":designIds().indexOf(s.design)>-1?s.design:"verre",
     accent:ACCENTS.indexOf(s.accent)>-1?s.accent:"green",
     rate:rate, mig:!!s.mig, onb:!!s.onb,
     simRate:s.simRate===undefined?7:Math.min(30,num(s.simRate)),
